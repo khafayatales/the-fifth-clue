@@ -5585,8 +5585,8 @@ window.Chars = (function () {
     const g = api.group;
     const chest = g.getObjectByName('DEF-spine001') || g.getObjectByName('DEF-hips');
     const head = g.getObjectByName('DEF-head');
-    const coatMat = new THREE.MeshStandardMaterial({ color: 0x0f1116, roughness: 0.95, side: THREE.DoubleSide });
-    const feltMat = new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.98 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: 0x06070a, roughness: 0.98, side: THREE.DoubleSide });
+    const feltMat = new THREE.MeshStandardMaterial({ color: 0x07080b, roughness: 0.98 });
 
     if (chest) {
       const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 1.15, 14, 1, true), coatMat);
@@ -5707,7 +5707,7 @@ window.Chars = (function () {
 
   // ---------- animated human characters (UAL mannequin, CC0) ----------
   let victim = null;
-  Chars.load('ual.glb', { color: 0x1a1c24, height: 1.86 }, function (err, kc) {
+  Chars.load('ual.glb', { color: 0x08090d, height: 1.86 }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
@@ -5715,7 +5715,7 @@ window.Chars = (function () {
     kc.play('Idle_Loop');
     killer.char = kc;
   });
-  Chars.load('ual.glb', { color: 0x9c9184, height: 1.66 }, function (err, vc) {
+  Chars.load('ual.glb', { color: 0x6d6459, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
     victim.group.position.set(World.tx(4) + 0.2, 0.16, World.tz(9) + 0.9);
@@ -5946,7 +5946,7 @@ window.Chars = (function () {
       const stand = killer.pos.clone().add(away.multiplyScalar(2.7));
       stand.y = 1.62;
       const strike = Math.max(0, Math.min(1, (t - 0.55) / 0.45));
-      killLight.intensity = t < 1.15 ? 5.5 : 3.0;
+      killLight.intensity = t < 1.15 ? 2.6 : 1.5;
       killLight.position.set(killer.pos.x, 2.5, killer.pos.z);
       const lunge = Math.min(1, t / 0.4);
       if (t < 1.15) {
