@@ -5766,7 +5766,7 @@ window.Chars = (function () {
   let state = 'menu';         // menu | playing | dying | dead | won
   let collected = 0, elapsed = 0, deathTimer = 0, doorAnim = 0, exitOpen = false;
 
-  if (props.bodyGroup) props.body.visible = false;
+  if (props.body) props.body.visible = false;
   const killer = new Killer.Killer(scene, props.waypoints, new THREE.Vector3(World.tx(11), 0, World.tz(2)));
 
   // ---------- animated human characters (UAL mannequin, CC0) ----------
@@ -5791,7 +5791,7 @@ window.Chars = (function () {
     const bodyGlow = new THREE.PointLight(0xffd0a0, 0.32, 4.2, 2);
     bodyGlow.position.set(World.tx(4) + 0.2, 1.15, World.tz(9) + 0.9);
     scene.add(bodyGlow);
-    if (props.bodyGroup) props.body.visible = false;
+    if (props.body) props.body.visible = false;
   });
 
   // ---------- HUD ----------
