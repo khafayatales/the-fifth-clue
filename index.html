@@ -5569,7 +5569,8 @@ window.Chars = (function () {
   function make(opts) {
     opts = opts || {};
     if (!proto) return null;
-    const g = SkeletonUtils.clone(proto.scene);
+    const SU = window.SkeletonUtils || (window.THREE && THREE.SkeletonUtils);
+    const g = SU ? SU.clone(proto.scene) : proto.scene.clone(true);
     const targetH = opts.height || 1.82;
     const s = targetH / proto.height;
     g.scale.setScalar(s);
