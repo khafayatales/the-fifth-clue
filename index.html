@@ -4822,7 +4822,7 @@ window.World = (function () {
     root.add(walls);
 
     // lights
-    const amb = new THREE.HemisphereLight(0x33415a, 0x0a0a0c, 0.32);
+    const amb = new THREE.HemisphereLight(0x33415a, 0x0a0a0c, 0.22);
     scene.add(amb);
 
     const bulbSpots = [
@@ -5580,30 +5580,54 @@ window.Chars = (function () {
     }).catch(function (e) { lastErr = e; cb(e); });
   }
 
-  // long coat + hat, attached to bones so they follow the body
+  // dark coat + brimmed hat + a simple drawn face, attached to bones so they follow the body
   function dressKiller(api) {
     const g = api.group;
-    const chest = g.getObjectByName('DEF-spine001') || g.getObjectByName('DEF-hips');
+    g.updateMatrixWorld(true);
     const head = g.getObjectByName('DEF-head');
-    const coatMat = new THREE.MeshStandardMaterial({ color: 0x06070a, roughness: 0.98, side: THREE.DoubleSide });
-    const feltMat = new THREE.MeshStandardMaterial({ color: 0x07080b, roughness: 0.98 });
+    if (!head) return;
 
-    if (chest) {
-      const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 1.15, 14, 1, true), coatMat);
-      coat.position.set(0, -0.15, 0);
-      coat.castShadow = true;
-      chest.add(coat);
+    // convert metres to head-bone local units
+    const ws = new THREE.Vector3();
+    head.getWorldScale(ws);
+    const inv = 1 / (ws.x || 1);
+    const hp = new THREE.Vector3();
+    head.getWorldPosition(hp);
+    const bbox = new THREE.Box3().setFromObject(g);
+    // head centre sits just under the top of the body
+    const off = (bbox.max.y - 0.135 - hp.y) + 0.012;
+
+    const skin = new THREE.MeshStandardMaterial({ color: 0x6a4a38, roughness: 1.0, metalness: 0 });
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 14), skin);
+    skull.scale.set(1, 0.98, 1.02).multiplyScalar(inv);
+    skull.position.y = off;
+    skull.castShadow = true;
+    head.add(skull);
+
+    const dark = new THREE.MeshBasicMaterial({ color: 0x0a0705 });
+    function feature(w, h, d, x, y, z) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), dark);
+      m.position.set(x, off + y, z);
+      m.scale.multiplyScalar(inv);
+      head.add(m);
     }
-    if (head) {
-      const hat = new THREE.Group();
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.098, 0.13, 14), feltMat);
-      crown.position.y = 0.07;
-      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 16), feltMat);
-      hat.add(crown, brim);
-      hat.position.y = 0.02;
-      hat.castShadow = true;
-      head.add(hat);
-    }
+    feature(0.032, 0.015, 0.010, -0.040, 0.012, -0.106); // eye
+    feature(0.032, 0.015, 0.010,  0.040, 0.012, -0.106); // eye
+    feature(0.044, 0.007, 0.010, -0.040, 0.040, -0.102); // brow
+    feature(0.044, 0.007, 0.010,  0.040, 0.040, -0.102); // brow
+    feature(0.038, 0.008, 0.010,  0.000, -0.046, -0.104); // mouth
+
+    // felt hat, brim low enough to shade the eyes
+    const felt = new THREE.MeshStandardMaterial({ color: 0x0a0b10, roughness: 0.98 });
+    const hat = new THREE.Group();
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.118, 0.145, 16), felt);
+    crown.position.y = 0.072;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.013, 20), felt);
+    hat.add(crown, brim);
+    hat.position.y = off + 0.052;
+    hat.scale.multiplyScalar(inv);
+    hat.traverse(function (o) { o.castShadow = true; });
+    head.add(hat);
   }
 
   return { load: load, dressKiller: dressKiller };
@@ -5707,7 +5731,7 @@ window.Chars = (function () {
 
   // ---------- animated human characters (UAL mannequin, CC0) ----------
   let victim = null;
-  Chars.load('ual.glb', { color: 0x08090d, height: 1.86 }, function (err, kc) {
+  Chars.load('ual.glb', { color: 0x05060a, height: 1.86 }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
@@ -5715,13 +5739,17 @@ window.Chars = (function () {
     kc.play('Idle_Loop');
     killer.char = kc;
   });
-  Chars.load('ual.glb', { color: 0x6d6459, height: 1.66 }, function (err, vc) {
+  Chars.load('ual.glb', { color: 0x8a7a66, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
-    victim.group.position.set(World.tx(4) + 0.2, 0.16, World.tz(9) + 0.9);
+    victim.group.position.set(World.tx(4) + 0.2, 0.15, World.tz(9) + 0.9);
     victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
     scene.add(victim.group);
     victim.freeze('Death01');
+    // a dim warm light so the body reads on the dark floor
+    const bodyGlow = new THREE.PointLight(0xffd0a0, 0.55, 4.2, 2);
+    bodyGlow.position.set(World.tx(4) + 0.2, 1.15, World.tz(9) + 0.9);
+    scene.add(bodyGlow);
     if (props.bodyGroup) props.bodyGroup.visible = false;
   });
 
