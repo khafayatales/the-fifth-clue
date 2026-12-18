@@ -5618,7 +5618,7 @@ window.Chars = (function () {
     feature(0.038, 0.008, 0.010,  0.000, -0.046, -0.104); // mouth
 
     // felt hat, brim low enough to shade the eyes
-    const felt = new THREE.MeshStandardMaterial({ color: 0x0a0b10, roughness: 0.98 });
+    const felt = new THREE.MeshStandardMaterial({ color: 0x05060a, roughness: 1.0 });
     const hat = new THREE.Group();
     const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.118, 0.145, 16), felt);
     crown.position.y = 0.072;
@@ -5739,15 +5739,15 @@ window.Chars = (function () {
     kc.play('Idle_Loop');
     killer.char = kc;
   });
-  Chars.load('ual.glb', { color: 0x8a7a66, height: 1.66 }, function (err, vc) {
+  Chars.load('ual.glb', { color: 0x6f6050, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
     victim.group.position.set(World.tx(4) + 0.2, 0.15, World.tz(9) + 0.9);
     victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
     scene.add(victim.group);
-    victim.freeze('Death01');
+    victim.freeze('Death01', (victim.actions['Death01'] ? victim.actions['Death01'].getClip().duration : 1) * 0.45);
     // a dim warm light so the body reads on the dark floor
-    const bodyGlow = new THREE.PointLight(0xffd0a0, 0.55, 4.2, 2);
+    const bodyGlow = new THREE.PointLight(0xffd0a0, 0.32, 4.2, 2);
     bodyGlow.position.set(World.tx(4) + 0.2, 1.15, World.tz(9) + 0.9);
     scene.add(bodyGlow);
     if (props.bodyGroup) props.bodyGroup.visible = false;
