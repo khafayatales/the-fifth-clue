@@ -5513,7 +5513,8 @@ window.Chars = (function () {
     const mat = new THREE.MeshStandardMaterial({
       color: opts.color === undefined ? 0x1a1c22 : opts.color,
       roughness: opts.roughness === undefined ? 0.92 : opts.roughness,
-      metalness: 0.0
+      metalness: 0.0,
+      skinning: true
     });
     root.traverse(function (o) {
       if (o.isMesh || o.isSkinnedMesh) {
