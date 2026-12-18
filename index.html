@@ -5580,6 +5580,45 @@ window.Chars = (function () {
     }).catch(function (e) { lastErr = e; cb(e); });
   }
 
+  // skin head + a simple drawn face on the head bone; returns the head offset in metres
+  function addHead(api, skinHex) {
+    const g = api.group;
+    g.updateMatrixWorld(true);
+    const head = g.getObjectByName('DEF-head');
+    if (!head) return null;
+    const ws = new THREE.Vector3();
+    head.getWorldScale(ws);
+    const inv = 1 / (ws.x || 1);
+    const hp = new THREE.Vector3();
+    head.getWorldPosition(hp);
+    const bbox = new THREE.Box3().setFromObject(g);
+    const off = (bbox.max.y - 0.135 - hp.y) + 0.012;
+
+    const skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 1.0, metalness: 0 });
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 14), skin);
+    skull.scale.set(1, 0.98, 1.02).multiplyScalar(inv);
+    skull.position.y = off;
+    skull.castShadow = true;
+    head.add(skull);
+
+    const dark = new THREE.MeshBasicMaterial({ color: 0x0a0705 });
+    function feature(w, h, d, x, y, z) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), dark);
+      m.position.set(x, off + y, z);
+      m.scale.multiplyScalar(inv);
+      head.add(m);
+    }
+    feature(0.032, 0.015, 0.010, -0.040, 0.012, -0.106);
+    feature(0.032, 0.015, 0.010,  0.040, 0.012, -0.106);
+    feature(0.044, 0.007, 0.010, -0.040, 0.040, -0.102);
+    feature(0.044, 0.007, 0.010,  0.040, 0.040, -0.102);
+    feature(0.038, 0.008, 0.010,  0.000, -0.046, -0.104);
+    return { head: head, off: off, inv: inv };
+  }
+
+  // the victim: skin head only, body already wears plain home clothes
+  function dressVictim(api) { addHead(api, 0x8a5c42); }
+
   // dark coat + brimmed hat + a simple drawn face, attached to bones so they follow the body
   function dressKiller(api) {
     const g = api.group;
@@ -5630,7 +5669,7 @@ window.Chars = (function () {
     head.add(hat);
   }
 
-  return { load: load, dressKiller: dressKiller };
+  return { load: load, dressKiller: dressKiller, dressVictim: dressVictim };
 })();
 
 </script>
@@ -5739,12 +5778,13 @@ window.Chars = (function () {
     kc.play('Idle_Loop');
     killer.char = kc;
   });
-  Chars.load('ual.glb', { color: 0x6f6050, height: 1.66 }, function (err, vc) {
+  Chars.load('ual.glb', { color: 0x2f3540, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
     victim.group.position.set(World.tx(4) + 0.2, 0.15, World.tz(9) + 0.9);
     victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
     scene.add(victim.group);
+    Chars.dressVictim(victim);
     victim.freeze('Death01', (victim.actions['Death01'] ? victim.actions['Death01'].getClip().duration : 1) * 0.45);
     // a dim warm light so the body reads on the dark floor
     const bodyGlow = new THREE.PointLight(0xffd0a0, 0.32, 4.2, 2);
