@@ -5766,6 +5766,7 @@ window.Chars = (function () {
   let state = 'menu';         // menu | playing | dying | dead | won
   let collected = 0, elapsed = 0, deathTimer = 0, doorAnim = 0, exitOpen = false;
 
+  if (props.bodyGroup) props.bodyGroup.visible = false;
   const killer = new Killer.Killer(scene, props.waypoints, new THREE.Vector3(World.tx(11), 0, World.tz(2)));
 
   // ---------- animated human characters (UAL mannequin, CC0) ----------
@@ -5774,7 +5775,7 @@ window.Chars = (function () {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
-    Chars.dressKiller(kc);
+    try { Chars.dressKiller(kc); } catch (e) { console.warn('killer dress', e); }
     kc.play('Idle_Loop');
     killer.char = kc;
   });
@@ -5784,7 +5785,7 @@ window.Chars = (function () {
     victim.group.position.set(World.tx(4) + 0.2, 0.15, World.tz(9) + 0.9);
     victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
     scene.add(victim.group);
-    Chars.dressVictim(victim);
+    try { Chars.dressVictim(victim); } catch (e) { console.warn('victim head', e); }
     victim.freeze('Death01', (victim.actions['Death01'] ? victim.actions['Death01'].getClip().duration : 1) * 0.45);
     // a dim warm light so the body reads on the dark floor
     const bodyGlow = new THREE.PointLight(0xffd0a0, 0.32, 4.2, 2);
