@@ -5051,6 +5051,18 @@ window.Props = (function () {
     bodyGroup.position.set(tx(4) + 0.2, 0.02, tz(9) + 0.9);
     bodyGroup.rotation.y = 0.35;
     scene.add(bodyGroup);
+    // upright piano against the south wall (the victim played; from the case)
+    (function () {
+      const px = tx(5) - 0.1, pz = tz(11) + 0.78;
+      box(1.45, 1.15, 0.42, m.dark, px, 0.60, pz);
+      box(1.55, 0.10, 0.50, m.wood, px, 1.20, pz - 0.03);
+      box(1.35, 0.06, 0.30, m.white, px, 0.86, pz - 0.24, 0);
+      box(1.30, 0.42, 0.30, m.wood, px, 0.20, pz - 0.30);
+      box(1.20, 0.06, 0.22, m.white, px, 0.50, pz - 0.42);
+      box(0.85, 0.06, 0.32, m.dark, px, 0.47, pz - 0.95);
+      box(0.08, 0.44, 0.08, m.dark, px - 0.34, 0.22, pz - 0.95);
+      box(0.08, 0.44, 0.08, m.dark, px + 0.34, 0.22, pz - 0.95);
+    })();
     // fallen chair
     box(0.45, 0.08, 0.45, m.wood, tx(5) + 0.2, 0.1, tz(10) + 0.9, 0.8);
 
@@ -5378,6 +5390,8 @@ window.Killer = (function () {
     this.yaw = 0;
     this.frozen = false;
     this.seenNow = false;
+    this.searchTimer = 0;
+    this.searchBaseYaw = 0;
     this.mesh.position.copy(this.pos);
   }
 
@@ -5387,6 +5401,7 @@ window.Killer = (function () {
     this.state = 'investigate';
     this.path = null;
     this.repathTimer = 0;
+    this.searchTimer = 0;
   };
 
   Killer.prototype.canSee = function (player) {
@@ -5450,7 +5465,19 @@ window.Killer = (function () {
     } else if (this.state === 'investigate') {
       speed = this.baseSpeed * 1.25;
       goal = this.lastSeen;
-      if (this.pos.distanceTo(goal) < 1.0) { this.state = 'patrol'; this.path = null; }
+      if (this.pos.distanceTo(goal) < 1.0) {
+        this.state = 'search';
+        this.searchTimer = 2.4;
+        this.searchBaseYaw = this.yaw;
+        this.path = null;
+      }
+    } else if (this.state === 'search') {
+      // stop where the sound came from and sweep the room with the head
+      speed = 0;
+      goal = null;
+      this.searchTimer -= dt;
+      this.yaw = this.searchBaseYaw + Math.sin((2.4 - this.searchTimer) * 2.6) * 0.95;
+      if (this.searchTimer <= 0) { this.state = 'patrol'; this.path = null; }
     } else {
       const wp = this.waypoints[this.wpIndex % this.waypoints.length];
       goal = wp;
@@ -5463,7 +5490,7 @@ window.Killer = (function () {
       const p = findPath(this.pos.x, this.pos.z, goal.x, goal.z);
       this.path = smooth(p);
     }
-    this.moveAlong(dt, speed);
+    if (speed > 0) this.moveAlong(dt, speed);
 
     // footsteps audio cue
     this.stepTimer -= dt;
