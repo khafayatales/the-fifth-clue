@@ -5786,6 +5786,7 @@ window.Chars = (function () {
 
   // ---------- animated human characters (UAL mannequin, CC0) ----------
   let victim = null;
+  let killBodyMoved = false;
   Chars.load('ual.glb', { color: 0x05060a, height: 1.86 }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
@@ -6027,17 +6028,24 @@ window.Chars = (function () {
       const away = new THREE.Vector3(camera.position.x - killer.pos.x, 0, camera.position.z - killer.pos.z);
       if (away.lengthSq() < 0.01) away.set(0, 0, 1);
       away.normalize();
-      const stand = killer.pos.clone().add(away.multiplyScalar(2.7));
-      stand.y = 1.62;
+      const side = away.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.95);
+      const stand = killer.pos.clone().add(side.multiplyScalar(2.5));
+      stand.y = 1.45;
+      const focus = new THREE.Vector3(killer.pos.x + away.x * 0.55, 1.02, killer.pos.z + away.z * 0.55);
+      if (!killBodyMoved && victim) {
+        killBodyMoved = true;
+        victim.group.position.set(killer.pos.x + away.x * 1.05, 0.02, killer.pos.z + away.z * 1.05);
+        victim.group.rotation.set(0, Math.atan2(away.x, away.z) + 1.15, 0);
+      }
       const strike = Math.max(0, Math.min(1, (t - 0.55) / 0.45));
-      killLight.intensity = t < 1.15 ? 2.6 : 1.5;
+      killLight.intensity = t < 1.15 ? 1.05 : 0.55;
       killLight.position.set(killer.pos.x, 2.5, killer.pos.z);
       const lunge = Math.min(1, t / 0.4);
       if (t < 1.15) {
         camera.position.lerp(stand, lunge);
         camera.position.y += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
         camera.position.x += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
-        camera.lookAt(head);
+        camera.lookAt(focus);
         u.armL.rotation.x = -1.25 * lunge + 1.9 * strike;
         u.armR.rotation.x = -1.25 * lunge + 1.9 * strike;
         u.armL.rotation.z = 0.10 + strike * 0.30;
