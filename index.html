@@ -5053,15 +5053,26 @@ window.Props = (function () {
     scene.add(bodyGroup);
     // upright piano against the south wall (the victim played; from the case)
     (function () {
-      const px = tx(5) - 0.1, pz = tz(11) + 0.78;
-      box(1.45, 1.15, 0.42, m.dark, px, 0.60, pz);
-      box(1.55, 0.10, 0.50, m.wood, px, 1.20, pz - 0.03);
-      box(1.35, 0.06, 0.30, m.white, px, 0.86, pz - 0.24, 0);
-      box(1.30, 0.42, 0.30, m.wood, px, 0.20, pz - 0.30);
-      box(1.20, 0.06, 0.22, m.white, px, 0.50, pz - 0.42);
-      box(0.85, 0.06, 0.32, m.dark, px, 0.47, pz - 0.95);
-      box(0.08, 0.44, 0.08, m.dark, px - 0.34, 0.22, pz - 0.95);
-      box(0.08, 0.44, 0.08, m.dark, px + 0.34, 0.22, pz - 0.95);
+      const px = tx(5) - 0.1, pz = tz(11) + 0.86;
+      const black = new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.55, metalness: 0.12 });
+      const ivory = new THREE.MeshStandardMaterial({ color: 0xcfc7b4, roughness: 0.75 });
+      // body + lid
+      box(1.42, 1.02, 0.40, black, px, 0.60, pz);
+      box(1.50, 0.07, 0.46, m.wood, px, 1.14, pz);
+      // keyboard shelf sticking out toward the room
+      box(1.30, 0.05, 0.26, m.wood, px, 0.72, pz - 0.32);
+      box(1.24, 0.035, 0.24, ivory, px, 0.745, pz - 0.33);
+      for (let k = 0; k < 7; k++) box(0.045, 0.030, 0.14, black, px - 0.52 + k * 0.175, 0.755, pz - 0.38);
+      // fallboard + music rack
+      box(1.30, 0.12, 0.05, black, px, 0.83, pz - 0.20);
+      box(1.10, 0.26, 0.03, m.wood, px, 0.98, pz - 0.16);
+      // front legs
+      box(0.09, 0.28, 0.09, black, px - 0.62, 0.14, pz - 0.36);
+      box(0.09, 0.28, 0.09, black, px + 0.62, 0.14, pz - 0.36);
+      // bench
+      box(0.80, 0.07, 0.30, m.wood, px, 0.46, pz - 0.78);
+      box(0.07, 0.44, 0.07, black, px - 0.32, 0.22, pz - 0.78);
+      box(0.07, 0.44, 0.07, black, px + 0.32, 0.22, pz - 0.78);
     })();
     // fallen chair
     box(0.45, 0.08, 0.45, m.wood, tx(5) + 0.2, 0.1, tz(10) + 0.9, 0.8);
