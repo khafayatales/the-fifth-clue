@@ -5564,20 +5564,35 @@ window.Chars = (function () {
     return api;
   }
 
-  // load one independent character from the GLB url
+  // parse the GLB once, then give every character its own SkeletonUtils.clone
+  let gltfCache = null, pending = [];
   function load(url, opts, cb) {
-    const finish = function (buf) {
+    const spawn = function (gltf) {
       try {
-        loader.parse(buf, '', function (gltf) {
-          cb(null, build(gltf.scene, gltf.animations, opts));
-        }, function (e) { lastErr = e; cb(e); });
-      } catch (e) { lastErr = e; cb(e); }
+        const src = gltf.scene;
+        const root = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(src) : src.clone(true);
+        cb(null, build(root, gltf.animations, opts));
+      } catch (e) { cb(e); }
     };
-    if (lastBuf) return finish(lastBuf.slice(0));
+    if (gltfCache) return spawn(gltfCache);
+    pending.push(spawn);
+    if (pending.length > 1) return;   // a parse is already running
     fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
-      lastBuf = buf;
-      finish(buf.slice(0));
-    }).catch(function (e) { lastErr = e; cb(e); });
+      loader.parse(buf, '', function (gltf) {
+        gltfCache = gltf;
+        const waiting = pending.slice();
+        pending.length = 0;
+        waiting.forEach(function (fn) { fn(gltf); });
+      }, function (e) {
+        const waiting = pending.slice();
+        pending.length = 0;
+        waiting.forEach(function (fn) { fn({ scene: null, animations: [] }, e); });
+      });
+    }).catch(function (e) {
+      const waiting = pending.slice();
+      pending.length = 0;
+      waiting.forEach(function (fn) { fn({ scene: null, animations: [] }, e); });
+    });
   }
 
   // skin head + a simple drawn face on the head bone; returns the head offset in metres
