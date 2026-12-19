@@ -5870,7 +5870,9 @@ window.Chars = (function () {
           const out = src.map(function (mm) {
             if (!mm) return mm;
             const c = mm.clone();
-            if (c.color) c.color.setHex(opts.darken);
+            // the suit goes near-black; the face keeps its own skin tone
+            const skin = /Head|Eye|Teeth|Beard|Tongue/i.test(o.name || '');
+            if (c.color && !skin) c.color.setHex(opts.darken);
             // a metallic sheen on a dark cloth reads grey-brown under a torch
             c.metalness = 0;
             c.roughness = Math.min(1, (c.roughness === undefined ? 0.8 : c.roughness) + 0.15);
@@ -6091,7 +6093,7 @@ window.Chars = (function () {
   let killBodyMoved = false;
   const killCam = new THREE.Vector3();
   const killFocus = new THREE.Vector3();
-  Chars.loadModel('killer.glb', { height: 1.86, darken: 0x06070a, clipsFrom: 'clips.glb' }, function (err, kc) {
+  Chars.loadModel('killer.glb', { height: 1.86, darken: 0x000000, clipsFrom: 'clips.glb' }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
