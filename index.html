@@ -5531,10 +5531,14 @@ window.Killer = (function () {
     this.animPhase += dt * (speed > 2 ? 9 : 5);
     const sw = Math.sin(this.animPhase) * (speed > 2 ? 0.75 : 0.42);
     const u = this.mesh.userData;
-    u.armL.rotation.x = sw; u.armR.rotation.x = -sw;
-    u.legL.rotation.x = -sw * 0.8; u.legR.rotation.x = sw * 0.8;
+    // once a real character is loaded its clips own the limbs; writing single euler axes
+    // on top of them throws the arms back to the bind pose
+    if (!this.char) {
+      u.armL.rotation.x = sw; u.armR.rotation.x = -sw;
+      u.legL.rotation.x = -sw * 0.8; u.legR.rotation.x = sw * 0.8;
+      u.head.rotation.z = Math.sin(this.animPhase * 0.5) * 0.06;
+    }
     this.mesh.position.y = Math.abs(Math.sin(this.animPhase)) * 0.035;
-    u.head.rotation.z = Math.sin(this.animPhase * 0.5) * 0.06;
 
     if (dist < 1.15 && World.losClear(this.pos.x, this.pos.z, player.pos.x, player.pos.z)) {
       if (game) game.onCaught();
