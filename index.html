@@ -5632,7 +5632,7 @@ window.Chars = (function () {
   }
 
   // the victim: skin head only, body already wears plain home clothes
-  function dressVictim(api) { addHead(api, 0x8a5c42); }
+  function dressVictim(api) { addHead(api, 0x6f4a35); }
 
   // dark coat + brimmed hat + a simple drawn face, attached to bones so they follow the body
   function dressKiller(api) {
@@ -5794,7 +5794,7 @@ window.Chars = (function () {
     kc.play('Idle_Loop');
     killer.char = kc;
   });
-  Chars.load('ual.glb', { color: 0x5a5f6b, height: 1.66 }, function (err, vc) {
+  Chars.load('ual.glb', { color: 0x474d5a, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
     victim.group.position.set(World.tx(4) + 0.2, 0.02, World.tz(9) + 0.9);
@@ -5803,7 +5803,7 @@ window.Chars = (function () {
     try { Chars.dressVictim(victim); } catch (e) { console.warn('victim head', e); }
     victim.freeze('Death01');
     // a dim warm light so the body reads on the dark floor
-    const bodyGlow = new THREE.PointLight(0xffd0a0, 0.32, 4.2, 2);
+    const bodyGlow = new THREE.PointLight(0xffd0a0, 0.16, 4.2, 2);
     bodyGlow.position.set(World.tx(4) + 0.2, 1.15, World.tz(9) + 0.9);
     scene.add(bodyGlow);
     if (props.body) props.body.visible = false;
