@@ -6797,7 +6797,7 @@ window.Chars = (function () {
     for (let i = 0; i < level.bulbs.length; i++) {
       const b = level.bulbs[i];
       if (b.orig === undefined) b.orig = b.base;
-      if (World.roomAt(b.light.position.x, b.light.position.z) === k) b.base = b.orig * 2.1;
+      if (World.roomAt(b.light.position.x, b.light.position.z) === k) b.base = b.orig * 3.0;
     }
   }
   function trackRooms() {
