@@ -4542,6 +4542,35 @@ window.World = (function () {
     carve(0, 6, 0, 6);    // exit doorway (west wall of hall)
   }
 
+  // named rooms, for the "where am I / where have I been" aid
+  const ROOMS = LEVEL_ID === 3 ? [
+    { n: 'الطرقة', i0: 6, j0: 1, i1: 6, j1: 10 },
+    { n: 'الصالة', i0: 1, j0: 6, i1: 5, j1: 10 },
+    { n: 'أوضة النوم', i0: 1, j0: 1, i1: 5, j1: 4 },
+    { n: 'المطبخ', i0: 7, j0: 1, i1: 13, j1: 4 },
+    { n: 'المكتب', i0: 7, j0: 6, i1: 13, j1: 10 }
+  ] : LEVEL_ID === 2 ? [
+    { n: 'الصالة', i0: 1, j0: 1, i1: 9, j1: 11 },
+    { n: 'نوم الكابينة', i0: 11, j0: 1, i1: 13, j1: 5 },
+    { n: 'الورشة', i0: 11, j0: 7, i1: 13, j1: 11 }
+  ] : [
+    { n: 'أوضة النوم', i0: 1, j0: 1, i1: 6, j1: 3 },
+    { n: 'المكتب', i0: 8, j0: 1, i1: 13, j1: 3 },
+    { n: 'الطرقة', i0: 1, j0: 5, i1: 13, j1: 7 },
+    { n: 'الصالة', i0: 1, j0: 9, i1: 6, j1: 11 },
+    { n: 'المطبخ', i0: 8, j0: 9, i1: 13, j1: 11 }
+  ];
+
+  function roomAt(x, z) {
+    const t = toTile(x, z);
+    for (let k = 0; k < ROOMS.length; k++) {
+      const r = ROOMS[k];
+      if (t.i >= r.i0 && t.i <= r.i1 && t.j >= r.j0 && t.j <= r.j1) return k;
+    }
+    return -1;
+  }
+  function roomName(k) { return (ROOMS[k] && ROOMS[k].n) || ''; }
+
   function isSolid(i, j) {
     if (i < 0 || j < 0 || i >= W || j >= H) return true;
     return grid[j][i] === 1;
@@ -4981,7 +5010,8 @@ window.World = (function () {
   return {
     T: T, W: W, H: H, WALL_H: WALL_H, grid: grid,
     isSolid: isSolid, solidAt: solidAt, losClear: losClear, collides: collides,
-    tx: tx, tz: tz, toTile: toTile, tex: tex, build: build
+    tx: tx, tz: tz, toTile: toTile, tex: tex, build: build,
+    roomAt: roomAt, roomName: roomName, roomCount: ROOMS.length
   };
 })();
 
@@ -6745,6 +6775,44 @@ window.Chars = (function () {
     cone.visible = player.flashOn;
   }
 
+  // ---------- where am I / where have I been ----------
+  const visited = {};
+  const roomLit = {};
+  let curRoom = -1;
+  function arNum(n) {
+    return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+  function roomLeft(k) {
+    let n = 0;
+    for (let i = 0; i < props.evidence.length; i++) {
+      const it = props.evidence[i];
+      if (!it.taken && World.roomAt(it.pos.x, it.pos.z) === k) n++;
+    }
+    return n;
+  }
+  // a room you have left stays lit behind you: the trail of where you have been
+  function lightRoom(k) {
+    for (let i = 0; i < level.bulbs.length; i++) {
+      const b = level.bulbs[i];
+      if (b.orig === undefined) b.orig = b.base;
+      if (World.roomAt(b.light.position.x, b.light.position.z) === k) b.base = b.orig * 2.1;
+    }
+  }
+  function trackRooms() {
+    const r = World.roomAt(player.pos.x, player.pos.z);
+    if (r < 0 || r === curRoom) return;
+    if (curRoom >= 0 && visited[curRoom] && !roomLit[curRoom]) {
+      roomLit[curRoom] = true;
+      lightRoom(curRoom);
+    }
+    curRoom = r;
+    if (!visited[r]) {
+      visited[r] = true;
+      const left = roomLeft(r);
+      toast(World.roomName(r) + (left ? ' — فيها ' + arNum(left) + ' دليل' : ''), 2.2);
+    }
+  }
+
   function updateBulbs(dt, t) {
     for (let k = 0; k < level.bulbs.length; k++) {
       const b = level.bulbs[k];
@@ -6782,6 +6850,7 @@ window.Chars = (function () {
     if (state === 'playing') {
       elapsed += dt;
       updatePlayer(dt);
+      trackRooms();
       updateNearest();
       killer.update(dt, player, { onKillerSpot: onKillerSpot, onCaught: onCaught });
       updateDanger(dt);
@@ -6891,6 +6960,10 @@ window.Chars = (function () {
     killer.pos.set(World.tx(11), 0, World.tz(2));
     killer.state = 'patrol'; killer.path = null; killer.aggression = 0; killer.baseSpeed = 1.25;
     killer.wpIndex = 3; killer.lostTimer = 0;
+    for (const k in visited) delete visited[k];
+    for (const k in roomLit) delete roomLit[k];
+    curRoom = -1;
+    level.bulbs.forEach(function (b) { if (b.orig !== undefined) b.base = b.orig; });
     syncHud();
     document.getElementById('dead').classList.add('hidden');
     document.getElementById('win').classList.add('hidden');
