@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>خفايا 3D — مسرح الجريمة</title>
+<title>The Fifth Clue — الدليل الخامس</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:100%; height:100%; overflow:hidden; background:#000; }
@@ -86,7 +86,7 @@
 </div>
 
 <div class="overlay" id="start">
-  <h1>خفايا <span class="red">3D</span></h1>
+  <h1>الدليل <span class="red">الخامس</span></h1>
   <div class="sub">مسرح الجريمة</div>
   <div class="rule"></div>
   <div class="keys">
@@ -4279,7 +4279,7 @@
 
 </script>
 <script>
-// خفايا 3D — procedural audio (no external files)
+// الدليل الخامس — procedural audio (no external files)
 window.SFX = (function () {
   let ctx = null, master = null, noiseBuf = null;
   let droneGain = null, droneFilter = null;
@@ -4495,7 +4495,7 @@ window.SFX = (function () {
 
 </script>
 <script>
-// خفايا 3D — level shell: grid, walls, floors, lights
+// الدليل الخامس — level shell: grid, walls, floors, lights
 window.World = (function () {
   const T = 1.4;          // tile size (m)
   const W = 15, H = 13;   // grid size in tiles
@@ -5170,7 +5170,7 @@ window.World = (function () {
 
 </script>
 <script>
-// خفايا 3D — furniture, crime scene, evidence
+// الدليل الخامس — furniture, crime scene, evidence
 window.Props = (function () {
   let scene = null;
   const mats = {};
@@ -6176,7 +6176,7 @@ window.Props = (function () {
 
 </script>
 <script>
-// خفايا 3D — killer AI (A* on the level grid + vision/hearing)
+// الدليل الخامس — killer AI (A* on the level grid + vision/hearing)
 window.Killer = (function () {
   const T = World.T;
 
@@ -6469,7 +6469,7 @@ window.Killer = (function () {
 
 </script>
 <script>
-// خفايا 3D — animated human characters (Universal Animation Library, CC0)
+// الدليل الخامس — animated human characters (Universal Animation Library, CC0)
 // Every character is built from its own fresh parse of the GLB so skinning binds correctly.
 window.Chars = (function () {
   const loader = new THREE.GLTFLoader();
@@ -6912,7 +6912,7 @@ window.Chars = (function () {
 
 </script>
 <script>
-// خفايا 3D — main loop, player, HUD, film mode
+// الدليل الخامس — main loop, player, HUD, film mode
 (function () {
   const canvas = document.getElementById('c');
   const FILM = /[?&]film/.test(location.search);
@@ -7474,7 +7474,7 @@ window.Chars = (function () {
     if (goal) goal.textContent = L.goal;
     const sub = document.querySelector('#start .sub');
     if (sub) sub.textContent = L.sub;
-    document.title = 'خفايا 3D — ' + L.sub;
+    document.title = 'The Fifth Clue — ' + L.sub;
     const cards = { 1: document.getElementById('lv1'), 2: document.getElementById('lv2'), 3: document.getElementById('lv3'), 4: document.getElementById('lv4') };
     Object.keys(cards).forEach(function (k) {
       const el = cards[k];
