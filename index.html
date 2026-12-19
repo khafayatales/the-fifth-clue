@@ -5610,7 +5610,7 @@ window.Chars = (function () {
     const off = (bbox.max.y - 0.135 - hp.y) + 0.012;
 
     const skin = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 1.0, metalness: 0 });
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 14), skin);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.098, 18, 14), skin);
     skull.scale.set(1, 0.98, 1.02).multiplyScalar(inv);
     skull.position.y = off;
     skull.castShadow = true;
@@ -5632,7 +5632,7 @@ window.Chars = (function () {
   }
 
   // the victim: skin head only, body already wears plain home clothes
-  function dressVictim(api) { addHead(api, 0x5a3b2a); }
+  function dressVictim(api) { addHead(api, 0x3f281c); }
 
   // dark coat + brimmed hat + a simple drawn face, attached to bones so they follow the body
   function dressKiller(api) {
@@ -5652,7 +5652,7 @@ window.Chars = (function () {
     const off = (bbox.max.y - 0.135 - hp.y) + 0.012;
 
     const skin = new THREE.MeshStandardMaterial({ color: 0x6a4a38, roughness: 1.0, metalness: 0 });
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 14), skin);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.098, 18, 14), skin);
     skull.scale.set(1, 0.98, 1.02).multiplyScalar(inv);
     skull.position.y = off;
     skull.castShadow = true;
