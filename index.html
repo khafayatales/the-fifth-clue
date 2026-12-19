@@ -4789,9 +4789,46 @@ window.World = (function () {
   }
 
   // ---------- build ----------
+  // the cabin reads as another place: dark planks underfoot, timber walls
+  function cabinTextures() {
+    tex.floor = canvasTex(512, function (g, s) {
+      g.fillStyle = '#1c140d'; g.fillRect(0, 0, s, s);
+      const n = 8, plank = s / n;
+      for (let i = 0; i < n; i++) {
+        const v = 0.70 + Math.random() * 0.45;
+        g.fillStyle = 'rgb(' + Math.floor(64 * v) + ',' + Math.floor(44 * v) + ',' + Math.floor(28 * v) + ')';
+        g.fillRect(0, i * plank, s, plank - 2);
+        g.fillStyle = 'rgba(0,0,0,.55)';
+        g.fillRect(0, i * plank + plank - 2, s, 2);
+        for (let k = 0; k < 30; k++) {
+          g.strokeStyle = 'rgba(18,10,5,.30)'; g.lineWidth = 1;
+          const y = i * plank + Math.random() * plank;
+          g.beginPath(); g.moveTo(Math.random() * s, y); g.lineTo(Math.random() * s, y + Math.random() * 4); g.stroke();
+        }
+      }
+    }, 5, 5);
+    tex.wall = canvasTex(512, function (g, s) {
+      g.fillStyle = '#2a1e15'; g.fillRect(0, 0, s, s);
+      const n = 6, log = s / n;
+      for (let i = 0; i < n; i++) {
+        const v = 0.62 + Math.random() * 0.5;
+        g.fillStyle = 'rgb(' + Math.floor(78 * v) + ',' + Math.floor(56 * v) + ',' + Math.floor(36 * v) + ')';
+        g.fillRect(0, i * log + 2, s, log - 4);
+        g.fillStyle = 'rgba(0,0,0,.6)';
+        g.fillRect(0, i * log, s, 3);
+        for (let k = 0; k < 22; k++) {
+          g.strokeStyle = 'rgba(24,14,7,.25)'; g.lineWidth = 1;
+          const y = i * log + 3 + Math.random() * (log - 6);
+          g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s * 0.3, y + 3, s * 0.6, y - 3, s, y); g.stroke();
+        }
+      }
+    }, 2, 1);
+  }
+
   function build(scene) {
     buildTextures();
     buildTextures2();
+    if (LEVEL_ID === 2) cabinTextures();
     const root = new THREE.Group();
     scene.add(root);
 
