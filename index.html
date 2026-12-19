@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:100%; height:100%; overflow:hidden; background:#000; }
-  body { font-family:"Segoe UI","Tahoma","Arial",sans-serif; color:#d8d2c8; cursor:default; }
+  body { font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic","Geeza Pro","Dubai",Arial,sans-serif; color:#d8d2c8; cursor:default; }
   canvas { display:block; width:100%; height:100%; }
 
   #vignette { position:fixed; inset:0; pointer-events:none; z-index:5;
@@ -28,10 +28,10 @@
     background:radial-gradient(ellipse at center, #0b0c0e 0%, #000 75%); }
   .overlay.hidden { display:none; }
 
-  h1 { font-size:clamp(38px,7vw,86px); letter-spacing:.06em; color:#e9e2d6; font-weight:700;
+  h1 { font-size:clamp(38px,7vw,86px); letter-spacing:normal; color:#e9e2d6; font-weight:700;
     text-shadow:0 0 28px rgba(200,20,20,.45), 0 0 4px rgba(0,0,0,.9); }
   h1 .red { color:#a11a1a; }
-  .sub { margin-top:10px; font-size:clamp(14px,2vw,19px); color:#9d968c; letter-spacing:.04em; }
+  .sub { margin-top:10px; font-size:clamp(14px,2vw,19px); color:#9d968c; letter-spacing:normal; }
   .rule { width:min(520px,80vw); height:1px; background:linear-gradient(90deg,transparent,#3a3833,transparent); margin:26px 0; }
   .keys { display:grid; grid-template-columns:auto auto; gap:8px 18px; font-size:15px; color:#b9b2a7;
     text-align:right; direction:rtl; margin-bottom:26px; }
@@ -46,15 +46,38 @@
     text-align:right; cursor:pointer; transition:.16s; }
   .card:hover { border-color:#7d1a1a; background:#150a0a; }
   .card.sel { border-color:#a82424; box-shadow:0 0 22px rgba(170,25,25,.28); background:#180b0b; }
-  .card .t { font-size:12px; letter-spacing:.16em; color:#8e877d; }
+  .card .t { font-size:12px; letter-spacing:normal; color:#8e877d; }
   .card .n { font-size:19px; color:#ece4d8; margin:7px 0 6px; font-weight:600; }
   .card .d { font-size:12.5px; color:#8b847a; line-height:1.6; }
-  .hint { margin-top:22px; font-size:13px; color:#6d6862; max-width:520px; line-height:1.7; }
+  .hint { margin-top:22px; font-size:13px; color:#8f887e; max-width:520px; line-height:1.7; }
+
+  /* title screen: the game's own name over a live shot of the case, not a web panel */
+  #start { background:
+      radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 12%, rgba(2,3,5,.45) 58%, rgba(2,3,5,.92) 100%),
+      linear-gradient(180deg, rgba(2,3,5,.88) 0%, rgba(2,3,5,.18) 34%, rgba(2,3,5,.30) 62%, rgba(2,3,5,.95) 100%); }
+  .titleBlock { display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .gameTitle { font-size:clamp(50px,10.5vw,140px); line-height:1.02; letter-spacing:normal; word-spacing:-.03em;
+    color:#ece5d9; font-weight:700;
+    text-shadow:0 0 70px rgba(140,10,10,.5), 0 6px 34px rgba(0,0,0,.95); }
+  .enTitle { margin-top:24px; font-size:clamp(11px,1.3vw,15px); letter-spacing:.52em; text-indent:.52em;
+    color:#d3cbbc; text-transform:uppercase; direction:ltr; text-shadow:0 2px 20px rgba(0,0,0,.95); }
+  .titleRule { width:min(460px,64vw); height:1px; margin:36px 0 42px;
+    background:linear-gradient(90deg,transparent,rgba(170,32,32,.8),transparent); }
+  .btn.big { font-size:22px; padding:16px 62px; }
+  .titleFoot { margin-top:36px; font-size:13px; letter-spacing:normal; color:#a09890; text-shadow:0 2px 14px #000; }
+
+  #select { background:
+      radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 8%, rgba(2,3,5,.62) 58%, rgba(2,3,5,.95) 100%),
+      linear-gradient(180deg, rgba(2,3,5,.94) 0%, rgba(2,3,5,.76) 38%, rgba(2,3,5,.96) 100%); }
+  #select .card { background:rgba(9,8,8,.93); box-shadow:0 6px 26px rgba(0,0,0,.7); }
+  #select .selTop { font-size:12px; letter-spacing:normal; color:#a8a096; margin-bottom:22px; }
+  #select .levels { display:grid; grid-template-columns:repeat(4, 208px); gap:14px; margin-bottom:0; }
+  #select .keys { margin-top:0; }
 
   #hud { position:fixed; inset:0; z-index:8; pointer-events:none; opacity:0; transition:opacity .4s; }
   #hud.on { opacity:1; }
   #evi { position:absolute; top:22px; right:26px; text-align:right; }
-  #evi .lbl { font-size:13px; letter-spacing:.14em; color:#8e877d; }
+  #evi .lbl { font-size:13px; letter-spacing:normal; color:#8e877d; }
   #evi .dots { margin-top:9px; display:flex; gap:7px; flex-direction:row-reverse; }
   #evi .dot { width:11px; height:11px; border-radius:50%; border:1px solid #4a4640; background:transparent; }
   #evi .dot.on { background:#c41f1f; border-color:#e04a4a; box-shadow:0 0 12px rgba(220,40,40,.75); }
@@ -86,17 +109,17 @@
 </div>
 
 <div class="overlay" id="start">
-  <h1>الدليل <span class="red">الخامس</span></h1>
-  <div class="sub">مسرح الجريمة</div>
-  <div class="rule"></div>
-  <div class="keys">
-    <div><b>W A S D</b></div><div>الحركة</div>
-    <div><b>الماوس</b></div><div>البص</div>
-    <div><b>Shift</b></div><div>جري</div>
-    <div><b>C</b></div><div>انحناء (أخفى)</div>
-    <div><b>F</b></div><div>الكشاف</div>
-    <div><b>E</b></div><div>التقاط دليل</div>
+  <div class="titleBlock">
+    <h1 class="gameTitle">الدليل <span class="red">الخامس</span></h1>
+    <div class="enTitle">The Fifth Clue</div>
+    <div class="titleRule"></div>
+    <button class="btn big" id="startBtn">ابدأ</button>
+    <div class="titleFoot">الأدلة في الضلمة. والقاتل بيدور.</div>
   </div>
+</div>
+
+<div class="overlay hidden" id="select">
+  <div class="selTop">اختار القضية</div>
   <div class="levels">
     <div class="card" id="lv1"><div class="t">القضية ١</div><div class="n">بيت الضحية</div>
       <div class="d">بيت مغلق — ٥ أدلة</div></div>
@@ -107,9 +130,17 @@
     <div class="card" id="lv4"><div class="t">القضية ٤</div><div class="n">حجرة اللبّان</div>
       <div class="d">حجرة بإسكندرية — ٥ أدلة</div></div>
   </div>
-  <button class="btn" id="startBtn">ابدأ</button>
-  <div class="hint" id="goalLine">انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك.
-    الكشاف بيوريك الطريق، بس بيوريه إنت كمان.</div>
+  <div class="rule"></div>
+  <div class="keys">
+    <div><b>W A S D</b></div><div>الحركة</div>
+    <div><b>الماوس</b></div><div>البص</div>
+    <div><b>Shift</b></div><div>جري</div>
+    <div><b>C</b></div><div>انحناء (أخفى)</div>
+    <div><b>F</b></div><div>الكشاف</div>
+    <div><b>E</b></div><div>التقاط دليل</div>
+  </div>
+  <div class="hint" id="goalLine">انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك.</div>
+  <button class="btn" id="playBtn">ادخل</button>
 </div>
 
 <div class="overlay hidden" id="dead">
@@ -7000,6 +7031,21 @@ window.Chars = (function () {
     stamina: 1, crouching: false, sprinting: false, flashOn: true,
     bob: 0, stepTimer: 0, eye: 1.62
   };
+  // a slow, lit shot of the case sits behind the title screen
+  const CINE = {
+    1: { x: World.tx(7), z: World.tz(6), yaw: -Math.PI / 2 },
+    2: { x: World.tx(3.2), z: World.tz(6), yaw: -Math.PI / 2 },
+    3: { x: World.tx(6), z: World.tz(7.4), yaw: 0.05 },
+    4: { x: World.tx(3.6), z: World.tz(10.6), yaw: 0.12 }
+  };
+  (function () {
+    const c = CINE[(typeof window !== 'undefined' && window.LEVEL_ID) ? window.LEVEL_ID : 1] || CINE[1];
+    player.pos.set(c.x, 0, c.z);
+    player.yaw = c.yaw;
+    camera.position.set(c.x, player.eye, c.z);
+    camera.rotation.set(0, c.yaw, 0);
+  })();
+
   const keys = {};
   let state = 'menu';         // menu | playing | dying | dead | won
   let collected = 0, elapsed = 0, deathTimer = 0, doorAnim = 0, exitOpen = false;
@@ -7287,6 +7333,13 @@ window.Chars = (function () {
   }
 
   function step(dt) {
+    if (state === 'menu') {
+      // the title screen breathes: a slow pan over the case behind it
+      player.yaw += dt * 0.02;
+      camera.position.set(player.pos.x, player.eye, player.pos.z);
+      camera.rotation.set(0, player.yaw, 0);
+      updateFlashlight();
+    }
     if (killer.char) {
       const kc = killer.char;
       if (state === 'dying') {
@@ -7476,18 +7529,29 @@ window.Chars = (function () {
     if (sub) sub.textContent = L.sub;
     document.title = 'The Fifth Clue — ' + L.sub;
     const cards = { 1: document.getElementById('lv1'), 2: document.getElementById('lv2'), 3: document.getElementById('lv3'), 4: document.getElementById('lv4') };
+    let pending = LEVEL_ID;
     Object.keys(cards).forEach(function (k) {
       const el = cards[k];
       if (!el) return;
-      if (Number(k) === LEVEL_ID) el.classList.add('sel');
+      if (Number(k) === pending) el.classList.add('sel');
       el.addEventListener('click', function () {
-        if (Number(k) === LEVEL_ID) return;
+        if (Number(k) === pending) return;
+        // another case lives on its own URL: its scene has to be built for it
         location.href = location.pathname + (Number(k) === 1 ? '' : '?level=' + k);
       });
     });
+    // arriving with a case in the URL means the title is done: show the case select
+    if (/[?&]level=/.test(location.search)) {
+      document.getElementById('start').classList.add('hidden');
+      document.getElementById('select').classList.remove('hidden');
+    }
   })();
 
-  document.getElementById('startBtn').addEventListener('click', begin);
+  document.getElementById('startBtn').addEventListener('click', function () {
+    document.getElementById('start').classList.add('hidden');
+    document.getElementById('select').classList.remove('hidden');
+  });
+  document.getElementById('playBtn').addEventListener('click', begin);
   document.getElementById('retryBtn').addEventListener('click', function () { reset(); begin(); });
   document.getElementById('againBtn').addEventListener('click', function () { reset(); begin(); });
 
