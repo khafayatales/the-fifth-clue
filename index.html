@@ -90,7 +90,7 @@
     <div><b>E</b></div><div>التقاط دليل</div>
   </div>
   <button class="btn" id="startBtn">ابدأ</button>
-  <div class="hint">جمع ٥ أدلة من الشقة واطلع من الباب. القاتل لسه جوه.
+  <div class="hint">انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك.
     الكشاف بيوريك الطريق، بس بيوريه إنت كمان.</div>
 </div>
 
@@ -4922,7 +4922,7 @@ window.Props = (function () {
   const evidence = [];
   let exitDoor = null, exitGlow = null, bodyGroup = null;
 
-  function makeEvidence(id, label, kind, pos) {
+  function makeEvidence(id, label, kind, pos, desc) {
     const g = new THREE.Group();
     const m = M();
     if (kind === 'knife') {
@@ -4936,6 +4936,15 @@ window.Props = (function () {
       box(0.16, 0.005, 0.05, m.white, 0.06, 0.002, 0.09, 0.9, g);
     } else if (kind === 'note') {
       box(0.21, 0.004, 0.29, m.white, 0, 0, 0, -0.2, g);
+    } else if (kind === 'disk') {
+      box(0.09, 0.007, 0.094, m.dark, 0, 0, 0, 0.35, g);
+      box(0.046, 0.004, 0.02, m.metal, -0.008, 0.006, -0.036, 0.35, g);
+    } else if (kind === 'card') {
+      box(0.086, 0.004, 0.055, m.white, 0, 0, 0, 0.4, g);
+      box(0.03, 0.002, 0.022, m.dark, 0.02, 0.003, 0.008, 0.4, g);
+    } else if (kind === 'bag') {
+      box(0.17, 0.055, 0.12, m.sheet, 0, 0, 0, -0.25, g);
+      box(0.05, 0.004, 0.05, m.white, 0.02, 0.03, 0.0, -0.25, g);
     } else if (kind === 'key') {
       box(0.10, 0.012, 0.026, m.metal, 0, 0, 0, 0.4, g);
       box(0.03, 0.012, 0.05, m.metal, -0.055, 0, 0.012, 0.4, g);
@@ -4944,7 +4953,7 @@ window.Props = (function () {
     const glow = glowSprite('rgba(210,120,60,0.85)', 0.55);
     glow.position.copy(pos); glow.position.y += 0.05;
     scene.add(g); scene.add(glow);
-    const item = { id: id, label: label, group: g, glow: glow, pos: pos.clone(), taken: false, pulse: Math.random() * 6 };
+    const item = { id: id, label: label, desc: desc || '', group: g, glow: glow, pos: pos.clone(), taken: false, pulse: Math.random() * 6 };
     evidence.push(item);
     return item;
   }
@@ -5195,11 +5204,16 @@ window.Props = (function () {
     scene.add(exitGlow);
 
     // ---------- evidence ----------
-    makeEvidence('knife', 'سكين عليها دم', 'knife', new THREE.Vector3(tx(11) + 0.6, 1.0, tz(9) + 0.45));
-    makeEvidence('phone', 'موبايل مكسور', 'phone', new THREE.Vector3(tx(4) + 0.9, 0.03, tz(9) + 1.5));
-    makeEvidence('photo', 'صورة ممزقة', 'photo', new THREE.Vector3(tx(4), 0.52, tz(1) + 0.4));
-    makeEvidence('note', 'ورقة بخط اليد', 'note', new THREE.Vector3(tx(11) - 0.3, 0.82, tz(2) + 0.1));
-    makeEvidence('key', 'مفتاح غريب', 'key', new THREE.Vector3(tx(2) + 0.3, 0.04, tz(7) - 0.3));
+    makeEvidence('letter74', 'رسالة ١٩٧٤', 'note', new THREE.Vector3(tx(11) - 0.3, 0.82, tz(2) + 0.1),
+      'أول خطاب بعته للجريدة، وقّع فيه باسمه المستعار واعترف بالقتل.');
+    makeEvidence('license', 'رخصة الضحية', 'card', new THREE.Vector3(tx(4), 0.52, tz(1) + 0.4),
+      'خد الرخصة من البيت وتبعتها للبوليس بعد سنين.');
+    makeEvidence('disk', 'القرص المرن', 'disk', new THREE.Vector3(tx(11) + 0.6, 1.0, tz(9) + 0.45),
+      'قرص بعته لمحطة تلفزيون، وفيه ملف ممسوح لسه فيه اسمه.');
+    makeEvidence('ad', 'إعلان الجريدة', 'note', new THREE.Vector3(tx(4) + 0.9, 0.03, tz(9) + 1.5),
+      'إعلان البوليس اللي طمّنوه فيه إن القرص مش بيتتبع.');
+    makeEvidence('swab', 'المسحة القديمة', 'bag', new THREE.Vector3(tx(2) + 0.3, 0.04, tz(7) - 0.3),
+      'عيّنة محفوظة من عيادة، طابقت البصمة اللي تحت ضوافرها.');
 
     // ---------- patrol waypoints (world coords) ----------
     const waypoints = [
@@ -5894,7 +5908,7 @@ window.Chars = (function () {
     collected++;
     syncHud();
     SFX.pickup();
-    toast('+' + collected + ' دليل — ' + it.label, 2.6);
+    toast('+' + collected + ' دليل — ' + it.label + (it.desc ? ': ' + it.desc : ''), 3.4);
     killer.lastSeen.copy(it.pos);
     killer.alert(0.85);
     if (collected >= 5) openExit();
