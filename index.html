@@ -41,6 +41,14 @@
     color:#f0e6dc; font-size:19px; letter-spacing:.05em; padding:14px 46px; border-radius:4px;
     transition:.18s; font-family:inherit; }
   .btn:hover { background:linear-gradient(180deg,#3d1212,#220a0a); border-color:#b32424; box-shadow:0 0 26px rgba(180,25,25,.35); }
+  .levels { display:flex; gap:14px; margin-bottom:22px; flex-wrap:wrap; justify-content:center; }
+  .card { width:210px; padding:16px 14px; border:1px solid #2e2b28; border-radius:6px; background:#0e0d0d;
+    text-align:right; cursor:pointer; transition:.16s; }
+  .card:hover { border-color:#7d1a1a; background:#150a0a; }
+  .card.sel { border-color:#a82424; box-shadow:0 0 22px rgba(170,25,25,.28); background:#180b0b; }
+  .card .t { font-size:12px; letter-spacing:.16em; color:#8e877d; }
+  .card .n { font-size:19px; color:#ece4d8; margin:7px 0 6px; font-weight:600; }
+  .card .d { font-size:12.5px; color:#8b847a; line-height:1.6; }
   .hint { margin-top:22px; font-size:13px; color:#6d6862; max-width:520px; line-height:1.7; }
 
   #hud { position:fixed; inset:0; z-index:8; pointer-events:none; opacity:0; transition:opacity .4s; }
@@ -89,8 +97,14 @@
     <div><b>F</b></div><div>الكشاف</div>
     <div><b>E</b></div><div>التقاط دليل</div>
   </div>
+  <div class="levels">
+    <div class="card" id="lv1"><div class="t">القضية ١</div><div class="n">بيت الضحية</div>
+      <div class="d">مسرح جريمة في بيت مغلق — ٥ أدلة</div></div>
+    <div class="card" id="lv2"><div class="t">القضية ٢</div><div class="n">كابينة الطرود</div>
+      <div class="d">كابينة في الغابة — ٥ أدلة</div></div>
+  </div>
   <button class="btn" id="startBtn">ابدأ</button>
-  <div class="hint">انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك.
+  <div class="hint" id="goalLine">انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك.
     الكشاف بيوريك الطريق، بس بيوريه إنت كمان.</div>
 </div>
 
@@ -110,6 +124,12 @@
 
 <div id="rec"></div>
 
+<script>
+  window.LEVEL_ID = (function () {
+    var m = /[?&]level=(\d+)/.exec(location.search);
+    return m ? parseInt(m[1], 10) : 1;
+  })();
+</script>
 <script>
 /**
  * @license
@@ -4486,17 +4506,29 @@ window.World = (function () {
     }
   }
 
-  // rooms
-  carve(1, 1, 6, 3);    // bedroom (north-west)
-  carve(8, 1, 13, 3);   // study   (north-east)
-  carve(1, 5, 13, 7);   // hall (middle)
-  carve(1, 9, 6, 11);   // living  (south-west)
-  carve(8, 9, 13, 11);  // kitchen (south-east)
-  // doorways
-  carve(3, 4, 3, 4); carve(11, 4, 11, 4);
-  carve(3, 8, 3, 8); carve(11, 8, 11, 8);
-  carve(7, 2, 7, 2); carve(7, 10, 7, 10);
-  carve(0, 6, 0, 6);    // exit doorway (west wall of hall)
+  const LEVEL_ID = (typeof window !== 'undefined' && window.LEVEL_ID) ? window.LEVEL_ID : 1;
+
+  if (LEVEL_ID === 2) {
+    // the cabin: one long room, a bed nook and a work shed off the east wall
+    carve(1, 1, 9, 11);     // main room
+    carve(11, 1, 13, 5);    // bed nook
+    carve(11, 7, 13, 11);   // work shed
+    carve(10, 3, 10, 3);    // doorway to the nook
+    carve(10, 9, 10, 9);    // doorway to the shed
+    carve(0, 6, 0, 6);      // exit doorway (west wall)
+  } else {
+    // rooms
+    carve(1, 1, 6, 3);    // bedroom (north-west)
+    carve(8, 1, 13, 3);   // study   (north-east)
+    carve(1, 5, 13, 7);   // hall (middle)
+    carve(1, 9, 6, 11);   // living  (south-west)
+    carve(8, 9, 13, 11);  // kitchen (south-east)
+    // doorways
+    carve(3, 4, 3, 4); carve(11, 4, 11, 4);
+    carve(3, 8, 3, 8); carve(11, 8, 11, 8);
+    carve(7, 2, 7, 2); carve(7, 10, 7, 10);
+    carve(0, 6, 0, 6);    // exit doorway (west wall of hall)
+  }
 
   function isSolid(i, j) {
     if (i < 0 || j < 0 || i >= W || j >= H) return true;
@@ -4945,6 +4977,14 @@ window.Props = (function () {
     } else if (kind === 'bag') {
       box(0.17, 0.055, 0.12, m.sheet, 0, 0, 0, -0.25, g);
       box(0.05, 0.004, 0.05, m.white, 0.02, 0.03, 0.0, -0.25, g);
+    } else if (kind === 'parcel') {
+      box(0.24, 0.12, 0.17, m.wood, 0, 0, 0, 0.2, g);
+      box(0.24, 0.006, 0.17, m.sheet, 0, 0.062, 0, 0.2, g);
+      box(0.008, 0.004, 0.22, m.red, 0.04, 0.07, 0, 0.2, g);
+    } else if (kind === 'typewriter') {
+      box(0.30, 0.09, 0.24, m.dark, 0, 0, 0, 0.1, g);
+      box(0.26, 0.03, 0.05, m.metal, 0, 0.06, -0.06, 0.1, g);
+      box(0.16, 0.012, 0.12, m.white, 0, 0.05, 0.06, 0.1, g);
     } else if (kind === 'key') {
       box(0.10, 0.012, 0.026, m.metal, 0, 0, 0, 0.4, g);
       box(0.03, 0.012, 0.05, m.metal, -0.055, 0, 0.012, 0.4, g);
@@ -4958,7 +4998,7 @@ window.Props = (function () {
     return item;
   }
 
-  function build(s) {
+  function build1(s) {
     scene = s;
     const m = M();
     const tx = World.tx, tz = World.tz;
@@ -5250,6 +5290,95 @@ window.Props = (function () {
     ];
 
     return { evidence: evidence, exitDoor: exitDoor, exitGlow: exitGlow, waypoints: waypoints, body: bodyGroup, fan: fan };
+  }
+
+  // ---------- level 2: the parcel bomber's cabin ----------
+  function build2(s) {
+    scene = s;
+    const m = M();
+    const tx = World.tx, tz = World.tz;
+
+    // ---- main room: workbench, table, stove, shelves ----
+    box(0.85, 0.88, 2.4, m.wood, tx(8.5), 0.44, tz(4.2));          // workbench
+    box(0.9, 0.06, 2.5, m.wood, tx(8.5), 0.9, tz(4.2));
+    box(0.6, 0.5, 0.7, m.dark, tx(8.5), 0.25, tz(2.4));            // crate under it
+    box(1.5, 0.08, 0.95, m.wood, tx(4), 0.74, tz(5));              // table top
+    box(0.08, 0.74, 0.08, m.wood, tx(4) - 0.62, 0.37, tz(5) - 0.36);
+    box(0.08, 0.74, 0.08, m.wood, tx(4) + 0.62, 0.37, tz(5) - 0.36);
+    box(0.08, 0.74, 0.08, m.wood, tx(4) - 0.62, 0.37, tz(5) + 0.36);
+    box(0.08, 0.74, 0.08, m.wood, tx(4) + 0.62, 0.37, tz(5) + 0.36);
+    box(0.46, 0.05, 0.46, m.wood, tx(4), 0.46, tz(6.3));           // chair
+    box(0.46, 0.42, 0.05, m.wood, tx(4), 0.68, tz(6.5));
+    box(0.6, 1.5, 0.55, m.metal, tx(2), 0.75, tz(1.5));            // stove
+    cyl(0.09, 0.09, 1.3, m.metal, tx(2), 1.6, tz(1.5));
+    box(2.2, 0.05, 0.4, m.wood, tx(3), 1.5, tz(1) + 0.3);          // wall shelf
+    box(2.2, 0.05, 0.4, m.wood, tx(3), 1.0, tz(1) + 0.3);
+    for (let k = 0; k < 5; k++) box(0.16, 0.22, 0.3, m.dark, tx(2.2) + k * 0.34, 1.66, tz(1) + 0.3, k * 0.2);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.2),
+      new THREE.MeshStandardMaterial({ color: 0x2a211c, roughness: 1 }));
+    rug.rotation.x = -Math.PI / 2; rug.position.set(tx(4), 0.006, tz(8)); scene.add(rug);
+
+    // ---- bed nook ----
+    box(1.4, 0.32, 2.0, m.wood, tx(12), 0.17, tz(2.4));
+    box(1.3, 0.2, 1.9, m.sheet, tx(12), 0.44, tz(2.4));
+    box(0.9, 0.13, 0.36, m.white, tx(12), 0.58, tz(1.6));
+    box(0.5, 2.0, 0.5, m.wood, tx(13), 1.0, tz(1) + 0.4);
+    box(0.5, 0.45, 0.4, m.wood, tx(11.2), 0.22, tz(4.6));
+
+    // ---- work shed: crates, parcels, a desk ----
+    for (let k = 0; k < 3; k++) box(0.7, 0.5, 0.7, m.wood, tx(12) + (k % 2) * 0.8, 0.25 + Math.floor(k / 2) * 0.52, tz(10.4));
+    box(0.9, 0.75, 0.55, m.wood, tx(12), 0.38, tz(8.1));           // desk
+    box(0.85, 0.05, 0.5, m.wood, tx(12), 0.78, tz(8.1));
+    box(0.4, 0.1, 0.3, m.sheet, tx(11.4), 0.84, tz(8.1), 0.4);     // wrapped parcel
+    box(0.34, 0.09, 0.26, m.sheet, tx(12.4), 0.84, tz(8.2), -0.2);
+    box(0.03, 1.2, 0.03, m.metal, tx(11), 1.0, tz(7.2));           // pipe on the wall
+
+    // ---- exit door (west wall) ----
+    const doorX = tx(0);
+    const frame = new THREE.Group();
+    box(0.18, 2.4, 0.16, m.wood, doorX + 0.02, 1.2, tz(6) - 0.68, 0, frame);
+    box(0.18, 2.4, 0.16, m.wood, doorX + 0.02, 1.2, tz(6) + 0.68, 0, frame);
+    box(0.18, 0.16, 1.5, m.wood, doorX + 0.02, 2.36, tz(6), 0, frame);
+    scene.add(frame);
+    exitDoor = new THREE.Group();
+    box(0.1, 2.2, 1.26, m.wood, 0.0, 1.1, 0.63, 0, exitDoor);
+    box(0.06, 0.06, 0.14, m.metal, 0.07, 1.05, 1.16, 0, exitDoor);
+    exitDoor.position.set(doorX + 0.03, 0, tz(6) - 0.63);
+    scene.add(exitDoor);
+    exitGlow = new THREE.PointLight(0xff2a1a, 0.0, 6, 2);
+    exitGlow.position.set(doorX + 0.6, 1.6, tz(6));
+    scene.add(exitGlow);
+
+    // ---- evidence: the parcels case ----
+    makeEvidence('parcel', 'الطرد المجهّز', 'parcel', new THREE.Vector3(tx(8.5) - 0.05, 0.96, tz(4.2) - 0.5),
+      'علبة خشب متلفّة بسلك وبارود، جاهزة للبريد.');
+    makeEvidence('manifesto', 'صفحة من البيان', 'note', new THREE.Vector3(tx(4) + 0.25, 0.80, tz(5) + 0.1),
+      'ورق مصفر مليان كلام عن التكنولوجيا، وهو اللي خلّاهم يمسكوه.');
+    makeEvidence('newsletter', 'رسالة الجورنال', 'note', new THREE.Vector3(tx(12) - 0.2, 0.56, tz(2.4) + 0.4),
+      'بعت للجورنال: انشروا كلامي وأنا هبطل.');
+    makeEvidence('typewriter', 'الآلة الكاتبة', 'typewriter', new THREE.Vector3(tx(12), 0.84, tz(8.1)),
+      'الآلة اللي كل حرف في البيان طلع منها.');
+    makeEvidence('handnote', 'ورقة بخط الإيد', 'note', new THREE.Vector3(tx(2.6), 0.03, tz(7.4)),
+      'نفس الغلطة الإملائية اللي في كل رسالة بعتها.');
+
+    const waypoints = [
+      new THREE.Vector3(tx(5), 0, tz(6)),
+      new THREE.Vector3(tx(2), 0, tz(3)),
+      new THREE.Vector3(tx(2), 0, tz(9)),
+      new THREE.Vector3(tx(7), 0, tz(2)),
+      new THREE.Vector3(tx(8), 0, tz(10)),
+      new THREE.Vector3(tx(12), 0, tz(3)),
+      new THREE.Vector3(tx(12), 0, tz(9))
+    ];
+
+    bodyGroup = new THREE.Group();
+    scene.add(bodyGroup);
+    return { evidence: evidence, exitDoor: exitDoor, exitGlow: exitGlow, waypoints: waypoints, body: bodyGroup, fan: null };
+  }
+
+  function build(s) {
+    const id = (typeof window !== 'undefined' && window.LEVEL_ID) ? window.LEVEL_ID : 1;
+    return id === 2 ? build2(s) : build1(s);
   }
 
   return { build: build, get evidence() { return evidence; } };
@@ -6484,6 +6613,31 @@ window.Chars = (function () {
     document.getElementById('win').classList.remove('hidden');
     SFX.doorCreak();
   }
+
+  // ---------- levels ----------
+  const LEVEL_ID = window.LEVEL_ID || 1;
+  const LEVELS = {
+    1: {
+      sub: 'المرحلة الأولى — مسرح الجريمة',
+      goal: 'انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك. الكشاف بيوريك الطريق، بس بيوريه إنت كمان.'
+    },
+    2: {
+      sub: 'المرحلة التانية — كابينة الطرود',
+      goal: 'انت جوه كابينة القاتل. اجمع ٥ أدلة قبل ما يرجع. الكشاف بيوريك الطريق، بس بيوريه إنت كمان.'
+    }
+  };
+  (function () {
+    const L = LEVELS[LEVEL_ID] || LEVELS[1];
+    const goal = document.getElementById('goalLine');
+    if (goal) goal.textContent = L.goal;
+    const sub = document.querySelector('#start .sub');
+    if (sub) sub.textContent = L.sub;
+    document.title = 'خفايا 3D — ' + L.sub;
+    const c1 = document.getElementById('lv1'), c2 = document.getElementById('lv2');
+    if (LEVEL_ID === 2) { if (c2) c2.classList.add('sel'); } else if (c1) c1.classList.add('sel');
+    if (c1) c1.addEventListener('click', function () { if (LEVEL_ID !== 1) location.href = location.pathname; });
+    if (c2) c2.addEventListener('click', function () { if (LEVEL_ID !== 2) location.href = location.pathname + '?level=2'; });
+  })();
 
   document.getElementById('startBtn').addEventListener('click', begin);
   document.getElementById('retryBtn').addEventListener('click', function () { reset(); begin(); });
