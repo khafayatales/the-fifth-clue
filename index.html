@@ -6368,8 +6368,8 @@ window.Chars = (function () {
           victim.group.rotation.set(-Math.PI / 2, yaw + Math.PI / 2, 0);
         }
         const sx = fz, sz = -fx;
-        killCam.set(killer.pos.x + fx * 0.45 + sx * 2.15, 1.08, killer.pos.z + fz * 0.45 + sz * 2.15);
-        killFocus.set(killer.pos.x + fx * 0.62, 0.55, killer.pos.z + fz * 0.62);
+        killCam.set(killer.pos.x + fx * 0.35 + sx * 3.0, 1.55, killer.pos.z + fz * 0.35 + sz * 3.0);
+        killFocus.set(killer.pos.x + fx * 0.70, 0.40, killer.pos.z + fz * 0.70);
       }
       const head = new THREE.Vector3(killer.pos.x + fx * 0.2, 1.35, killer.pos.z + fz * 0.2);
       if (t < 1.15) {
@@ -6378,13 +6378,13 @@ window.Chars = (function () {
         camera.position.x += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
         camera.lookAt(killFocus);
         // he bends over the body and puts both hands down on it
-        if (u.spine) u.spine.rotation.x = 1.0 * lunge;
+        if (u.spine) u.spine.rotation.x = 1.25 * lunge;
         if (u.headBone) u.headBone.rotation.x = 0.30 * lunge;
         if (u.armL && u.armR) {
           u.armL.rotation.set(1.80 * lunge, 0, 1.75 * lunge + 0.14 * strike);
           u.armR.rotation.set(1.80 * lunge, 0, -1.75 * lunge - 0.14 * strike);
         }
-        if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.42 * lunge;
+        if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.50 * lunge;
         bloodEl.style.opacity = String(Math.min(0.34, Math.max(0, (t - 0.75) * 0.9)));
         flashEl.style.opacity = String(strike > 0 && strike < 1 ? 0.35 * (1 - strike) : 0);
       } else {
