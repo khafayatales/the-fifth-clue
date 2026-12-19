@@ -5632,7 +5632,7 @@ window.Chars = (function () {
   }
 
   // the victim: skin head only, body already wears plain home clothes
-  function dressVictim(api) { addHead(api, 0x6f4a35); }
+  function dressVictim(api) { addHead(api, 0x5a3b2a); }
 
   // dark coat + brimmed hat + a simple drawn face, attached to bones so they follow the body
   function dressKiller(api) {
@@ -5794,7 +5794,7 @@ window.Chars = (function () {
     kc.play('Idle_Loop');
     killer.char = kc;
   });
-  Chars.load('ual.glb', { color: 0x474d5a, height: 1.66 }, function (err, vc) {
+  Chars.load('ual.glb', { color: 0x1d2230, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
     victim.group.position.set(World.tx(4) + 0.2, 0.02, World.tz(9) + 0.9);
