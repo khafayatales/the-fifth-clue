@@ -5392,6 +5392,8 @@ window.Killer = (function () {
     this.seenNow = false;
     this.searchTimer = 0;
     this.searchBaseYaw = 0;
+    this.stuckTimer = 0;
+    this.lastPos = startPos.clone();
     this.mesh.position.copy(this.pos);
   }
 
@@ -5438,6 +5440,8 @@ window.Killer = (function () {
     const nx = this.pos.x + (dx / dist) * step;
     const nz = this.pos.z + (dz / dist) * step;
     if (!World.collides(nx, nz, 0.28)) { this.pos.x = nx; this.pos.z = nz; }
+    else if (!World.collides(nx, this.pos.z, 0.28)) { this.pos.x = nx; }   // slide along the wall
+    else if (!World.collides(this.pos.x, nz, 0.28)) { this.pos.z = nz; }
     else { this.path = null; this.repathTimer = 0; }
     this.yaw = Math.atan2(dx, dz);
   };
@@ -5490,7 +5494,13 @@ window.Killer = (function () {
       const p = findPath(this.pos.x, this.pos.z, goal.x, goal.z);
       this.path = smooth(p);
     }
-    if (speed > 0) this.moveAlong(dt, speed);
+    if (speed > 0) {
+      this.moveAlong(dt, speed);
+      if (this.pos.distanceTo(this.lastPos) < 0.02) {
+        this.stuckTimer += dt;
+        if (this.stuckTimer > 0.7) { this.path = null; this.repathTimer = 0; this.stuckTimer = 0; }
+      } else { this.stuckTimer = 0; this.lastPos.copy(this.pos); }
+    }
 
     // footsteps audio cue
     this.stepTimer -= dt;
