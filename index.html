@@ -6247,6 +6247,16 @@ window.Chars = (function () {
     if (state !== 'playing') return;
     state = 'dying';
     deathTimer = 0;
+    // he closes the last step and turns into the player's face before anything else happens
+    (function () {
+      const dx = player.pos.x - killer.pos.x, dz = player.pos.z - killer.pos.z;
+      const d = Math.max(0.001, Math.hypot(dx, dz));
+      killer.pos.x = player.pos.x - (dx / d) * 0.82;
+      killer.pos.z = player.pos.z - (dz / d) * 0.82;
+      killer.yaw = Math.atan2(dx, dz);
+      killer.mesh.position.copy(killer.pos);
+      killer.mesh.rotation.y = killer.yaw;
+    })();
     SFX.kill();
     flashEl.classList.add('red');
     flashEl.style.transition = 'none';
@@ -6353,47 +6363,56 @@ window.Chars = (function () {
       const t = deathTimer;
       const u = killer.mesh.userData;
       const kc = killer.char;
-      // he faces the body: the model's forward is +z rotated by the mesh yaw
-      const yaw = killer.mesh.rotation.y;
-      const fx = Math.sin(yaw), fz = Math.cos(yaw);
-      const lunge = Math.min(1, t / 0.45);
-      const strike = Math.max(0, Math.min(1, (t - 0.55) / 0.45));
-      killLight.intensity = t < 1.15 ? 0.85 : 0.45;
-      killLight.position.set(killer.pos.x, 2.4, killer.pos.z);
+      const eyeX = player.pos.x, eyeZ = player.pos.z;
+      const grab = Math.min(1, t / 0.5);
+      const down = Math.min(1, Math.max(0, (t - 0.85) / 0.7));
+      killLight.intensity = t < 0.9 ? 1.15 : 0.5;
+      killLight.position.set(killer.pos.x, 2.3, killer.pos.z);
       if (!killBodyMoved) {
         killBodyMoved = true;
-        if (victim) {
-          // the body lies just under his hands, not across the room from them
-          victim.group.position.set(killer.pos.x + fx * 0.62, 0.02, killer.pos.z + fz * 0.62);
-          victim.group.rotation.set(-Math.PI / 2, yaw + Math.PI / 2, 0);
-        }
-        const sx = fz, sz = -fx;
-        killCam.set(killer.pos.x + fx * 0.35 + sx * 3.0, 1.55, killer.pos.z + fz * 0.35 + sz * 3.0);
-        killFocus.set(killer.pos.x + fx * 0.70, 0.40, killer.pos.z + fz * 0.70);
+        killCam.set(eyeX, (player.crouching ? 1.05 : player.eye), eyeZ);
+        killFocus.set(killer.pos.x, 1.62, killer.pos.z);
       }
-      const head = new THREE.Vector3(killer.pos.x + fx * 0.2, 1.35, killer.pos.z + fz * 0.2);
-      if (t < 1.15) {
-        camera.position.copy(killCam);
-        camera.position.y += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
-        camera.position.x += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
-        camera.lookAt(killFocus);
-        // he bends over the body and puts both hands down on it
-        if (u.spine) u.spine.rotation.x = 1.25 * lunge;
-        if (u.headBone) u.headBone.rotation.x = 0.30 * lunge;
+      // 1) he drives forward and his hands come into the player's face
+      if (t < 0.85) {
+        camera.position.set(eyeX, killCam.y, eyeZ);
+        camera.position.x += (Math.random() - 0.5) * 0.06 * grab;
+        camera.position.y += (Math.random() - 0.5) * 0.06 * grab;
+        camera.rotation.set(player.pitch + 0.10 * grab, player.yaw, 0);
+        camera.lookAt(killFocus.x, killFocus.y, killFocus.z);
         if (u.armL && u.armR) {
-          u.armL.rotation.set(1.80 * lunge, 0, 1.75 * lunge + 0.14 * strike);
-          u.armR.rotation.set(1.80 * lunge, 0, -1.75 * lunge - 0.14 * strike);
+          u.armL.rotation.set(0.18, 0, 2.30 * grab);
+          u.armR.rotation.set(0.18, 0, -2.30 * grab);
         }
-        if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.50 * lunge;
-        bloodEl.style.opacity = String(Math.min(0.34, Math.max(0, (t - 0.75) * 0.9)));
-        flashEl.style.opacity = String(strike > 0 && strike < 1 ? 0.35 * (1 - strike) : 0);
+        if (u.spine) u.spine.rotation.x = 0.22 * grab;
+        if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.06 * grab;
+        bloodEl.style.opacity = String(0.10 * grab);
+        flashEl.style.opacity = String(0.12 * grab);
+      } else if (t < 2.05) {
+        // 2) the player goes down: the view drops to the floor and rolls, he is over it
+        camera.position.set(
+          eyeX + (Math.random() - 0.5) * 0.02,
+          THREE.MathUtils.lerp(killCam.y, 0.34, down),
+          eyeZ
+        );
+        camera.rotation.set(
+          THREE.MathUtils.lerp(0, 0.55, down),
+          player.yaw + (Math.random() - 0.5) * 0.03,
+          THREE.MathUtils.lerp(0, 0.85, down)
+        );
+        camera.lookAt(killer.pos.x, THREE.MathUtils.lerp(1.35, 0.55, down), killer.pos.z);
+        if (u.armL && u.armR) {
+          u.armL.rotation.set(0.55 * down, 0, 2.30 - 0.75 * down);
+          u.armR.rotation.set(0.55 * down, 0, -2.30 + 0.75 * down);
+        }
+        if (u.spine) u.spine.rotation.x = 0.22 + 0.75 * down;
+        if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.06 - 0.30 * down;
+        bloodEl.style.opacity = String(0.10 + 0.55 * down);
+        flashEl.style.opacity = String(0.12 + 0.25 * down);
       } else {
-        const fall = Math.min(1, (t - 1.15) / 0.85);
-        camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.30, fall * 0.6);
-        camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, 1.0, fall * 0.7);
-        camera.lookAt(head.x, head.y - 0.35, head.z);
-        bloodEl.style.opacity = String(0.34 + fall * 0.18);
-        flashEl.style.opacity = '0';
+        // 3) the screen
+        bloodEl.style.opacity = String(0.65 + Math.min(0.3, (t - 2.05) * 0.5));
+        flashEl.style.opacity = '0.35';
       }
       if (deathTimer > 2.7 && state === 'dying') {
         state = 'dead';
