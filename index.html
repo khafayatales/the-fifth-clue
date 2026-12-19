@@ -6044,11 +6044,11 @@ window.Chars = (function () {
   // ---------- animated human characters (UAL mannequin, CC0) ----------
   let victim = null;
   let killBodyMoved = false;
-  Chars.loadModel('killer.glb', { height: 1.86, tint: 0.55, clipsFrom: 'clips.glb' }, function (err, kc) {
+  Chars.loadModel('killer.glb', { height: 1.86, tint: 0.78, clipsFrom: 'clips.glb' }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
-    try { Chars.dressHat(kc); } catch (e) { console.warn('killer hat', e); }
+    // the avatar already ships its own hat; no extra geometry needed
     kc.play('Idle');
     killer.char = kc;
     killer.mesh.userData.armL = Chars.bone(kc, ['LeftArm', 'mixamorig:LeftArm']);
