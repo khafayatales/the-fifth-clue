@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>خفايا 3D — المرحلة الأولى</title>
+<title>خفايا 3D — مسرح الجريمة</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:100%; height:100%; overflow:hidden; background:#000; }
@@ -87,7 +87,7 @@
 
 <div class="overlay" id="start">
   <h1>خفايا <span class="red">3D</span></h1>
-  <div class="sub">المرحلة الأولى — مسرح الجريمة</div>
+  <div class="sub">مسرح الجريمة</div>
   <div class="rule"></div>
   <div class="keys">
     <div><b>W A S D</b></div><div>الحركة</div>
@@ -102,6 +102,8 @@
       <div class="d">بيت مغلق — ٥ أدلة</div></div>
     <div class="card" id="lv2"><div class="t">القضية ٢</div><div class="n">كابينة الطرود</div>
       <div class="d">كابينة في الغابة — ٥ أدلة</div></div>
+    <div class="card" id="lv3"><div class="t">القضية ٣</div><div class="n">بيت كاليفورنيا</div>
+      <div class="d">بيت في الضاحية — ٥ أدلة</div></div>
   </div>
   <button class="btn" id="startBtn">ابدأ</button>
   <div class="hint" id="goalLine">انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك.
@@ -4508,7 +4510,17 @@ window.World = (function () {
 
   const LEVEL_ID = (typeof window !== 'undefined' && window.LEVEL_ID) ? window.LEVEL_ID : 1;
 
-  if (LEVEL_ID === 2) {
+  if (LEVEL_ID === 3) {
+    // a suburban California house: hall down the middle, four rooms off it
+    carve(1, 1, 5, 4);      // bedroom NW
+    carve(7, 1, 13, 4);     // kitchen NE
+    carve(1, 6, 5, 10);     // living SW
+    carve(7, 6, 13, 10);    // study SE
+    carve(6, 1, 6, 10);     // hall
+    carve(3, 5, 3, 5);      // bedroom -> living
+    carve(10, 5, 10, 5);    // kitchen -> study
+    carve(0, 6, 0, 6);      // exit doorway (west wall of living)
+  } else if (LEVEL_ID === 2) {
     // the cabin: one long room, a bed nook and a work shed off the east wall
     carve(1, 1, 9, 11);     // main room
     carve(11, 1, 13, 5);    // bed nook
@@ -5370,6 +5382,36 @@ window.Props = (function () {
     box(0.34, 0.09, 0.26, m.sheet, tx(12.4), 0.84, tz(8.2), -0.2);
     box(0.03, 1.2, 0.03, m.metal, tx(11), 1.0, tz(7.2));           // pipe on the wall
 
+    // ---- the rest of the cabin: stove, jars, tools, hanging lamp ----
+    const iron = new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.7, metalness: 0.35 });
+    box(0.75, 0.95, 0.7, iron, tx(2), 0.48, tz(3.4));               // wood stove
+    box(0.55, 0.10, 0.5, iron, tx(2), 1.0, tz(3.4));
+    cyl(0.075, 0.075, 2.0, iron, tx(2), 2.0, tz(3.4));              // stove pipe
+    box(0.42, 0.06, 0.06, iron, tx(2) + 0.22, 0.7, tz(3.4));        // door handle
+    for (let k = 0; k < 6; k++) {                                    // jars on the shelf
+      cyl(0.055, 0.055, 0.16, m.glass, tx(2.1) + k * 0.3, 1.58, tz(1) + 0.3);
+    }
+    box(0.9, 0.06, 0.55, m.wood, tx(6), 0.9, tz(8.6));              // tool table
+    box(0.06, 0.9, 0.06, m.wood, tx(6) - 0.38, 0.45, tz(8.6) - 0.22);
+    box(0.06, 0.9, 0.06, m.wood, tx(6) + 0.38, 0.45, tz(8.6) - 0.22);
+    box(0.06, 0.9, 0.06, m.wood, tx(6) - 0.38, 0.45, tz(8.6) + 0.22);
+    box(0.06, 0.9, 0.06, m.wood, tx(6) + 0.38, 0.45, tz(8.6) + 0.22);
+    box(0.05, 0.05, 0.42, m.metal, tx(6) + 0.1, 0.96, tz(8.6), 0.3); // a file
+    box(0.22, 0.12, 0.16, m.dark, tx(6) - 0.2, 0.99, tz(8.7), -0.2);
+    box(0.06, 1.5, 1.5, m.wood, tx(1) + 0.35, 1.2, tz(9));          // rifle rack on the wall
+    box(0.05, 1.1, 0.05, m.dark, tx(1) + 0.45, 1.2, tz(9) - 0.25, 0, null);
+    box(0.05, 1.1, 0.05, m.dark, tx(1) + 0.45, 1.2, tz(9) + 0.25, 0, null);
+    box(0.34, 0.34, 0.34, m.wood, tx(3.6), 0.17, tz(10.4));          // chopping block
+    cyl(0.14, 0.11, 0.28, m.metal, tx(5.2), 0.14, tz(10.6));         // bucket
+    box(1.4, 0.05, 0.35, m.wood, tx(4), 1.9, tz(1) + 0.32);          // beam shelf
+    for (let k = 0; k < 4; k++) box(0.14, 0.3, 0.14, m.dark, tx(3.3) + k * 0.4, 1.72, tz(1) + 0.32, k * 0.3);
+    const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.22, 12, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x8d7f68, roughness: 1, side: THREE.DoubleSide }));
+    lampShade.position.set(tx(4), 2.15, tz(5)); scene.add(lampShade);
+    cyl(0.02, 0.02, 0.8, m.dark, tx(4), 2.6, tz(5));
+    const cabinLamp = new THREE.PointLight(0xffb070, 1.1, 5.0, 2);
+    cabinLamp.position.set(tx(4), 2.0, tz(5)); scene.add(cabinLamp);
+
     // ---- exit door (west wall) ----
     const doorX = tx(0);
     const frame = new THREE.Group();
@@ -5399,13 +5441,125 @@ window.Props = (function () {
       'نفس الغلطة الإملائية اللي في كل رسالة بعتها.');
 
     const waypoints = [
-      new THREE.Vector3(tx(5), 0, tz(6)),
-      new THREE.Vector3(tx(2), 0, tz(3)),
-      new THREE.Vector3(tx(2), 0, tz(9)),
-      new THREE.Vector3(tx(7), 0, tz(2)),
+      new THREE.Vector3(tx(4), 0, tz(6)),
+      new THREE.Vector3(tx(2), 0, tz(2)),
+      new THREE.Vector3(tx(2), 0, tz(5)),
+      new THREE.Vector3(tx(2), 0, tz(10)),
+      new THREE.Vector3(tx(5), 0, tz(10)),
+      new THREE.Vector3(tx(6), 0, tz(8.6)),
+      new THREE.Vector3(tx(8), 0, tz(2)),
+      new THREE.Vector3(tx(8.5), 0, tz(4.2)),
       new THREE.Vector3(tx(8), 0, tz(10)),
       new THREE.Vector3(tx(12), 0, tz(3)),
-      new THREE.Vector3(tx(12), 0, tz(9))
+      new THREE.Vector3(tx(12), 0, tz(9)),
+      new THREE.Vector3(tx(13), 0, tz(5))
+    ];
+
+    bodyGroup = new THREE.Group();
+    scene.add(bodyGroup);
+    return { evidence: evidence, exitDoor: exitDoor, exitGlow: exitGlow, waypoints: waypoints, body: bodyGroup, fan: null };
+  }
+
+  // ---------- level 3: the California house ----------
+  function build3(s) {
+    scene = s;
+    const m = M();
+    const tx = World.tx, tz = World.tz;
+
+    // ---- living room (west) ----
+    box(2.0, 0.42, 0.85, m.fabric, tx(2.2), 0.21, tz(9.2));          // sofa seat
+    box(2.0, 0.62, 0.22, m.fabric, tx(2.2), 0.62, tz(9.55));         // sofa back
+    box(0.22, 0.5, 0.8, m.fabric, tx(1.35), 0.45, tz(9.2));
+    box(0.22, 0.5, 0.8, m.fabric, tx(3.05), 0.45, tz(9.2));
+    box(1.1, 0.06, 0.6, m.wood, tx(2.4), 0.42, tz(7.9));             // coffee table
+    box(0.08, 0.42, 0.08, m.wood, tx(2.4) - 0.45, 0.21, tz(7.9) - 0.22);
+    box(0.08, 0.42, 0.08, m.wood, tx(2.4) + 0.45, 0.21, tz(7.9) - 0.22);
+    box(0.08, 0.42, 0.08, m.wood, tx(2.4) - 0.45, 0.21, tz(7.9) + 0.22);
+    box(0.08, 0.42, 0.08, m.wood, tx(2.4) + 0.45, 0.21, tz(7.9) + 0.22);
+    box(1.2, 0.75, 0.08, m.dark, tx(2.2), 0.75, tz(6.4));            // TV on a low stand
+    box(1.3, 0.4, 0.45, m.wood, tx(2.2), 0.2, tz(6.4));
+    const lr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.0),
+      new THREE.MeshStandardMaterial({ map: World.tex.rug, roughness: 1 }));
+    lr.rotation.x = -Math.PI / 2; lr.position.set(tx(2.4), 0.007, tz(8.6)); scene.add(lr);
+    box(1.4, 1.1, 0.35, m.wood, tx(4.4), 0.55, tz(10.4));            // sideboard
+    box(0.6, 0.75, 0.5, m.fabric, tx(4.2), 0.37, tz(7.2));           // armchair
+    box(0.6, 0.55, 0.14, m.fabric, tx(4.2), 0.72, tz(7.45));
+
+    // ---- bedroom (north-west) ----
+    box(1.5, 0.36, 2.0, m.wood, tx(2), 0.18, tz(2));
+    box(1.42, 0.22, 1.9, m.sheet, tx(2), 0.47, tz(2));
+    box(0.9, 0.14, 0.4, m.white, tx(2), 0.62, tz(1.3));
+    box(0.55, 2.1, 0.6, m.wood, tx(4.6), 1.05, tz(1) + 0.4);         // wardrobe
+    box(0.5, 0.55, 0.45, m.wood, tx(4.4), 0.27, tz(3.2));            // night stand
+    box(0.45, 0.05, 0.4, m.wood, tx(1.2), 1.6, tz(1) + 0.3);         // shelf
+
+    // ---- kitchen (north-east) ----
+    box(2.6, 0.9, 0.65, m.wood, tx(9.4), 0.45, tz(1) + 0.55);        // counter
+    box(2.6, 0.06, 0.7, m.metal, tx(9.4), 0.92, tz(1) + 0.55);
+    box(0.7, 0.85, 0.6, m.metal, tx(12.4), 0.42, tz(1) + 0.55);      // sink unit
+    box(0.75, 1.9, 0.7, m.metal, tx(13), 0.95, tz(3.6));             // fridge
+    box(1.3, 0.08, 0.9, m.wood, tx(10), 0.76, tz(3.6));              // kitchen table
+    box(0.08, 0.76, 0.08, m.wood, tx(10) - 0.55, 0.38, tz(3.6) - 0.35);
+    box(0.08, 0.76, 0.08, m.wood, tx(10) + 0.55, 0.38, tz(3.6) - 0.35);
+    box(0.08, 0.76, 0.08, m.wood, tx(10) - 0.55, 0.38, tz(3.6) + 0.35);
+    box(0.08, 0.76, 0.08, m.wood, tx(10) + 0.55, 0.38, tz(3.6) + 0.35);
+
+    // ---- study (south-east) ----
+    box(1.7, 0.08, 0.85, m.wood, tx(10.4), 0.76, tz(9.4));           // desk
+    box(0.08, 0.76, 0.08, m.wood, tx(10.4) - 0.75, 0.38, tz(9.4) - 0.35);
+    box(0.08, 0.76, 0.08, m.wood, tx(10.4) + 0.75, 0.38, tz(9.4) - 0.35);
+    box(0.08, 0.76, 0.08, m.wood, tx(10.4) - 0.75, 0.38, tz(9.4) + 0.35);
+    box(0.08, 0.76, 0.08, m.wood, tx(10.4) + 0.75, 0.38, tz(9.4) + 0.35);
+    box(0.5, 0.12, 0.5, m.fabric, tx(10.4), 0.46, tz(8.2));          // chair
+    box(0.5, 0.5, 0.08, m.fabric, tx(10.4), 0.72, tz(8.0));
+    box(0.5, 2.1, 2.2, m.wood, tx(13) - 0.3, 1.05, tz(8.6));         // bookcase
+    for (let k = 0; k < 4; k++) box(0.45, 0.05, 2.0, m.wood, tx(13) - 0.3, 0.4 + k * 0.5, tz(8.6));
+    for (let k = 0; k < 12; k++) box(0.06, 0.22, 0.16, m.dark, tx(13) - 0.3, 0.55 + (k % 4) * 0.5, tz(8.6) - 0.8 + Math.floor(k / 4) * 0.7, k * 0.2);
+    box(0.9, 1.2, 0.06, m.wood, tx(12.6), 1.7, tz(10.5));            // cork board
+
+    // ---- hall ----
+    box(1.6, 0.9, 0.32, m.wood, tx(6), 0.45, tz(10.4));              // hall table
+    box(0.7, 1.0, 0.05, m.wood, tx(6), 1.55, tz(1) + 0.4);           // mirror
+
+    // ---- exit door (west wall) ----
+    const doorX = tx(0);
+    const frame = new THREE.Group();
+    box(0.18, 2.4, 0.16, m.wood, doorX + 0.02, 1.2, tz(6) - 0.68, 0, frame);
+    box(0.18, 2.4, 0.16, m.wood, doorX + 0.02, 1.2, tz(6) + 0.68, 0, frame);
+    box(0.18, 0.16, 1.5, m.wood, doorX + 0.02, 2.36, tz(6), 0, frame);
+    scene.add(frame);
+    exitDoor = new THREE.Group();
+    box(0.1, 2.2, 1.26, m.wood, 0.0, 1.1, 0.63, 0, exitDoor);
+    box(0.06, 0.06, 0.14, m.metal, 0.07, 1.05, 1.16, 0, exitDoor);
+    exitDoor.position.set(doorX + 0.03, 0, tz(6) - 0.63);
+    scene.add(exitDoor);
+    exitGlow = new THREE.PointLight(0xff2a1a, 0.0, 6, 2);
+    exitGlow.position.set(doorX + 0.6, 1.6, tz(6));
+    scene.add(exitGlow);
+
+    // ---- evidence: the California case ----
+    makeEvidence('tree', 'خريطة العيلة', 'note', new THREE.Vector3(tx(10.4) + 0.3, 0.82, tz(9.4)),
+      'شجرة عيلة اتبنت من عيّنة قديمة على موقع أنساب، ووصلتهم لاسم واحد.');
+    makeEvidence('handle', 'مسحة العربية', 'bag', new THREE.Vector3(tx(11.6), 0.96, tz(1) + 0.5),
+      'مسحة من مقبض عربيته، طابقت العيّنة اللي عندهم من ١٩٨٦.');
+    makeEvidence('tape', 'كاسيت المكالمات', 'card', new THREE.Vector3(tx(2.4), 0.47, tz(7.9)),
+      'كان بيتصل بضحاياه ويتهددهم، والتسجيلات محفوظة.');
+    makeEvidence('badge', 'كارنيه الشرطة', 'card', new THREE.Vector3(tx(4.4), 0.62, tz(3.2)),
+      'كان شرطي في السبعينات، وده اللي خلّاه يعرف يتحرك من غير ما حد يشك فيه.');
+    makeEvidence('reward', 'ورقة الخمسين ألف', 'note', new THREE.Vector3(tx(6), 0.92, tz(10.4)),
+      'إعلان الـFBI سنة ٢٠١٦ بخمسين ألف دولار، اللي رجّع القضية للضوء.');
+
+    const waypoints = [
+      new THREE.Vector3(tx(6), 0, tz(2)),
+      new THREE.Vector3(tx(6), 0, tz(6)),
+      new THREE.Vector3(tx(6), 0, tz(9.6)),
+      new THREE.Vector3(tx(2), 0, tz(7)),
+      new THREE.Vector3(tx(2.4), 0, tz(9)),
+      new THREE.Vector3(tx(3), 0, tz(2)),
+      new THREE.Vector3(tx(10), 0, tz(2.4)),
+      new THREE.Vector3(tx(11), 0, tz(3.6)),
+      new THREE.Vector3(tx(10.4), 0, tz(8)),
+      new THREE.Vector3(tx(12), 0, tz(9.6))
     ];
 
     bodyGroup = new THREE.Group();
@@ -5415,6 +5569,7 @@ window.Props = (function () {
 
   function build(s) {
     const id = (typeof window !== 'undefined' && window.LEVEL_ID) ? window.LEVEL_ID : 1;
+    if (id === 3) return build3(s);
     return id === 2 ? build2(s) : build1(s);
   }
 
@@ -6655,12 +6810,16 @@ window.Chars = (function () {
   const LEVEL_ID = window.LEVEL_ID || 1;
   const LEVELS = {
     1: {
-      sub: 'المرحلة الأولى — مسرح الجريمة',
+      sub: 'مسرح الجريمة',
       goal: 'انت جوه بيت الضحية. اجمع ٥ أدلة قبل ما القاتل يلاقيك. الكشاف بيوريك الطريق، بس بيوريه إنت كمان.'
     },
     2: {
-      sub: 'المرحلة التانية — كابينة الطرود',
+      sub: 'كابينة الطرود',
       goal: 'انت جوه كابينة القاتل. اجمع ٥ أدلة قبل ما يرجع. الكشاف بيوريك الطريق، بس بيوريه إنت كمان.'
+    },
+    3: {
+      sub: 'بيت كاليفورنيا',
+      goal: 'انت جوه بيت القاتل. اجمع ٥ أدلة قبل ما يرجع. الكشاف بيوريك الطريق، بس بيوريه إنت كمان.'
     }
   };
   (function () {
@@ -6670,10 +6829,16 @@ window.Chars = (function () {
     const sub = document.querySelector('#start .sub');
     if (sub) sub.textContent = L.sub;
     document.title = 'خفايا 3D — ' + L.sub;
-    const c1 = document.getElementById('lv1'), c2 = document.getElementById('lv2');
-    if (LEVEL_ID === 2) { if (c2) c2.classList.add('sel'); } else if (c1) c1.classList.add('sel');
-    if (c1) c1.addEventListener('click', function () { if (LEVEL_ID !== 1) location.href = location.pathname; });
-    if (c2) c2.addEventListener('click', function () { if (LEVEL_ID !== 2) location.href = location.pathname + '?level=2'; });
+    const cards = { 1: document.getElementById('lv1'), 2: document.getElementById('lv2'), 3: document.getElementById('lv3') };
+    Object.keys(cards).forEach(function (k) {
+      const el = cards[k];
+      if (!el) return;
+      if (Number(k) === LEVEL_ID) el.classList.add('sel');
+      el.addEventListener('click', function () {
+        if (Number(k) === LEVEL_ID) return;
+        location.href = location.pathname + (Number(k) === 1 ? '' : '?level=' + k);
+      });
+    });
   })();
 
   document.getElementById('startBtn').addEventListener('click', begin);
