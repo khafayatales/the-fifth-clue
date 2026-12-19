@@ -6091,7 +6091,7 @@ window.Chars = (function () {
   let killBodyMoved = false;
   const killCam = new THREE.Vector3();
   const killFocus = new THREE.Vector3();
-  Chars.loadModel('killer.glb', { height: 1.86, darken: 0x0d0e12, clipsFrom: 'clips.glb' }, function (err, kc) {
+  Chars.loadModel('killer.glb', { height: 1.86, darken: 0x06070a, clipsFrom: 'clips.glb' }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
