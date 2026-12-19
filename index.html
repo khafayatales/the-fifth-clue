@@ -5797,11 +5797,11 @@ window.Chars = (function () {
   Chars.load('ual.glb', { color: 0x5a5f6b, height: 1.66 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
-    victim.group.position.set(World.tx(4) + 0.2, 0.15, World.tz(9) + 0.9);
-    victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
+    victim.group.position.set(World.tx(4) + 0.2, 0.02, World.tz(9) + 0.9);
+    victim.group.rotation.set(0, 0.35, 0);
     scene.add(victim.group);
     try { Chars.dressVictim(victim); } catch (e) { console.warn('victim head', e); }
-    victim.freeze('Death01', (victim.actions['Death01'] ? victim.actions['Death01'].getClip().duration : 1) * 0.45);
+    victim.freeze('Death01');
     // a dim warm light so the body reads on the dark floor
     const bodyGlow = new THREE.PointLight(0xffd0a0, 0.32, 4.2, 2);
     bodyGlow.position.set(World.tx(4) + 0.2, 1.15, World.tz(9) + 0.9);
