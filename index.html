@@ -5865,6 +5865,8 @@ window.Chars = (function () {
             if (!mm) return mm;
             const c = mm.clone();
             if (c.color) c.color.setHex(opts.darken);
+            // a metallic sheen on a dark cloth reads grey-brown under a torch
+            c.metalness = 0;
             c.roughness = Math.min(1, (c.roughness === undefined ? 0.8 : c.roughness) + 0.15);
             c.metalness = Math.max(0, (c.metalness || 0) * 0.4);
             c.skinning = true;
