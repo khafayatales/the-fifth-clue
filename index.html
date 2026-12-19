@@ -5751,6 +5751,14 @@ window.Chars = (function () {
   const modelCache = {}, clipCache = {};
 
   function renameTracks(clips, from, to) {
+    // Mixamo clips carry hip translation in centimetres; applied to a metre-scale rig that
+    // throws the body metres into the air, so drop every position track and let the bind pose
+    // and the game's own placement decide where the character stands.
+    clips = clips.map(function (c) {
+      const nc = c.clone();
+      nc.tracks = c.tracks.filter(function (t) { return t.name.indexOf('.position') < 0; });
+      return nc;
+    });
     return clips.map(function (c) {
       const nc = c.clone();
       nc.tracks = c.tracks.map(function (t) {
