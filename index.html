@@ -5816,6 +5816,14 @@ window.Chars = (function () {
     if (!(h > 0.5) || h > 4) h = targetH;
     root.scale.setScalar(targetH / h);
     root.updateMatrixWorld(true);
+    // drop the model onto the floor and centre it (some rigs carry a large root offset)
+    (function () {
+      const bb = new THREE.Box3().setFromObject(root);
+      root.position.y -= bb.min.y;
+      root.position.x -= (bb.min.x + bb.max.x) / 2;
+      root.position.z -= (bb.min.z + bb.max.z) / 2;
+      root.updateMatrixWorld(true);
+    })();
     // self-correct: measure again after scaling and fix any residual error
     const b2 = new THREE.Box3().setFromObject(root);
     const h2 = b2.max.y - b2.min.y;
