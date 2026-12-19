@@ -5789,7 +5789,9 @@ window.Chars = (function () {
     opts = opts || {};
     const start = function (gltf) {
       try {
-        const root = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(gltf.scene) : gltf.scene.clone(true);
+        // each character file is loaded once, so the parsed scene can be used directly;
+        // cloning a multi-mesh skinned avatar breaks the outfit meshes' skin binding
+        const root = gltf.scene;
         let clips = gltf.animations || [];
         if (opts.clipsFrom) {
           loadClips(opts.clipsFrom, function (err, extra) {
