@@ -6073,10 +6073,12 @@ window.Chars = (function () {
   function render() { renderer.render(scene, camera); }
 
   let last = performance.now();
+  let filmPause = false;
   function loop() {
     const now = performance.now();
     let dt = (now - last) / 1000; last = now;
     if (dt > 0.06) dt = 0.06;
+    if (filmPause) { render(); requestAnimationFrame(loop); return; }
     step(dt);
     render();
     requestAnimationFrame(loop);
@@ -6173,7 +6175,10 @@ window.Chars = (function () {
     hud: function (on) { hud.classList.toggle('on', !!on); },
     toast: toast,
     startLoop: function () { last = performance.now(); requestAnimationFrame(loop); },
-    camera: camera
+    camera: camera,
+    pause: function (v) { filmPause = !!v; },
+    forceCaught: function () { onCaught(); },
+    deathAt: function (t) { deathTimer = t; }
   };
 
   if (FILM || AUTO) {
