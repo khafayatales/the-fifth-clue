@@ -5854,7 +5854,20 @@ window.Chars = (function () {
     root.traverse(function (o) {
       if (o.isMesh || o.isSkinnedMesh) {
         o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-        if (opts.tint !== undefined) {
+        if (opts.darken !== undefined) {
+          const isArr = Array.isArray(o.material);
+          const src = isArr ? o.material : [o.material];
+          const out = src.map(function (mm) {
+            if (!mm) return mm;
+            const c = mm.clone();
+            if (c.color) c.color.setHex(opts.darken);
+            c.roughness = Math.min(1, (c.roughness === undefined ? 0.8 : c.roughness) + 0.15);
+            c.metalness = Math.max(0, (c.metalness || 0) * 0.4);
+            c.skinning = true;
+            return c;
+          });
+          o.material = isArr ? out : out[0];
+        } else if (opts.tint !== undefined) {
           const isArr = Array.isArray(o.material);
           const src = isArr ? o.material : [o.material];
           const out = src.map(function (mm) {
@@ -5941,7 +5954,24 @@ window.Chars = (function () {
     head.add(hat);
   }
 
-  return { load: load, loadModel: loadModel, loadClips: loadClips, bone: bone, dressHat: dressHat, dressKiller: dressKiller, dressVictim: dressVictim };
+
+  // a single red note on the chest, so the figure still has one thing that catches the eye
+  function addRose(api) {
+    const g = api.group;
+    g.updateMatrixWorld(true);
+    const chest = bone(api, ['Spine2', 'mixamorig:Spine2', 'Spine1', 'mixamorig:Spine1']);
+    if (!chest) return;
+    const ws = new THREE.Vector3();
+    chest.getWorldScale(ws);
+    const inv = 1 / (ws.x || 1);
+    const red = new THREE.MeshStandardMaterial({ color: 0x7a0d10, roughness: 0.85, emissive: 0x2a0203, emissiveIntensity: 1 });
+    const rose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), red);
+    rose.scale.set(1, 0.75, 1).multiplyScalar(inv);
+    rose.position.set(0.085 * inv, 0.055 * inv, 0.105 * inv);
+    chest.add(rose);
+  }
+
+  return { load: load, loadModel: loadModel, loadClips: loadClips, bone: bone, dressHat: dressHat, addRose: addRose, dressKiller: dressKiller, dressVictim: dressVictim };
 })();
 
 </script>
@@ -6044,11 +6074,11 @@ window.Chars = (function () {
   // ---------- animated human characters (UAL mannequin, CC0) ----------
   let victim = null;
   let killBodyMoved = false;
-  Chars.loadModel('killer.glb', { height: 1.86, tint: 0.78, clipsFrom: 'clips.glb' }, function (err, kc) {
+  Chars.loadModel('killer.glb', { height: 1.86, darken: 0x0d0e12, clipsFrom: 'clips.glb' }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
-    // the avatar already ships its own hat; no extra geometry needed
+    try { Chars.addRose(kc); } catch (e) { console.warn('rose', e); }
     kc.play('Idle');
     killer.char = kc;
     killer.mesh.userData.armL = Chars.bone(kc, ['LeftArm', 'mixamorig:LeftArm']);
@@ -6320,10 +6350,14 @@ window.Chars = (function () {
         camera.position.y += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
         camera.position.x += (Math.random() - 0.5) * (strike > 0 ? 0.05 : 0.015);
         camera.lookAt(focus);
-        u.armL.rotation.x = -1.25 * lunge + 1.9 * strike;
-        u.armR.rotation.x = -1.25 * lunge + 1.9 * strike;
-        u.armL.rotation.z = 0.10 + strike * 0.30;
-        u.armR.rotation.z = -0.10 - strike * 0.30;
+        if (u.armL && u.armR) {
+          u.armL.rotation.x = -1.55 * lunge + 1.15 * strike;
+          u.armR.rotation.x = -1.75 * lunge + 1.45 * strike;
+          u.armL.rotation.z = 0.28 + strike * 0.18;
+          u.armR.rotation.z = -0.28 - strike * 0.18;
+          u.armL.rotation.y = -0.35 * strike;
+          u.armR.rotation.y = 0.35 * strike;
+        }
         bloodEl.style.opacity = String(Math.min(0.34, Math.max(0, (t - 0.75) * 0.9)));
         flashEl.style.opacity = String(strike > 0 && strike < 1 ? 0.35 * (1 - strike) : 0);
       } else {
@@ -6333,7 +6367,7 @@ window.Chars = (function () {
         camera.lookAt(head.x, head.y - 0.25, head.z);
         bloodEl.style.opacity = String(0.34 + fall * 0.18);
         flashEl.style.opacity = '0';
-        u.armL.rotation.x = 1.2; u.armR.rotation.x = 1.2;
+        if (u.armL && u.armR) { u.armL.rotation.x = 0.55; u.armR.rotation.x = 0.65; u.armL.rotation.z = 0.30; u.armR.rotation.z = -0.30; }
       }
       if (deathTimer > 2.7 && state === 'dying') {
         state = 'dead';
