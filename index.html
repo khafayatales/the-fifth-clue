@@ -99,7 +99,7 @@
   </div>
   <div class="levels">
     <div class="card" id="lv1"><div class="t">القضية ١</div><div class="n">بيت الضحية</div>
-      <div class="d">مسرح جريمة في بيت مغلق — ٥ أدلة</div></div>
+      <div class="d">بيت مغلق — ٥ أدلة</div></div>
     <div class="card" id="lv2"><div class="t">القضية ٢</div><div class="n">كابينة الطرود</div>
       <div class="d">كابينة في الغابة — ٥ أدلة</div></div>
   </div>
@@ -6547,8 +6547,8 @@ window.Chars = (function () {
         camera.rotation.set(player.pitch + 0.10 * grab, player.yaw, 0);
         camera.lookAt(killFocus.x, killFocus.y, killFocus.z);
         if (u.armL && u.armR) {
-          u.armL.rotation.set(0.18, 0, 2.30 * grab);
-          u.armR.rotation.set(0.18, 0, -2.30 * grab);
+          u.armL.rotation.set(0.12, 0.60 * grab, 2.10 * grab);
+          u.armR.rotation.set(0.12, -0.60 * grab, -2.10 * grab);
         }
         if (u.spine) u.spine.rotation.x = 0.22 * grab;
         if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.06 * grab;
@@ -6566,18 +6566,18 @@ window.Chars = (function () {
           player.yaw + (Math.random() - 0.5) * 0.03,
           THREE.MathUtils.lerp(0, 0.85, down)
         );
-        camera.lookAt(killer.pos.x, THREE.MathUtils.lerp(1.35, 0.55, down), killer.pos.z);
+        camera.lookAt(killer.pos.x, THREE.MathUtils.lerp(1.60, 1.15, down), killer.pos.z);
         if (u.armL && u.armR) {
-          u.armL.rotation.set(0.55 * down, 0, 2.30 - 0.75 * down);
-          u.armR.rotation.set(0.55 * down, 0, -2.30 + 0.75 * down);
+          u.armL.rotation.set(0.55 * down, 0.60 - 0.35 * down, 2.10 - 0.70 * down);
+          u.armR.rotation.set(0.55 * down, -0.60 + 0.35 * down, -2.10 + 0.70 * down);
         }
         if (u.spine) u.spine.rotation.x = 0.22 + 0.75 * down;
         if (kc && killer.baseY !== undefined) kc.group.position.y = killer.baseY - 0.06 - 0.30 * down;
-        bloodEl.style.opacity = String(0.10 + 0.55 * down);
-        flashEl.style.opacity = String(0.12 + 0.25 * down);
+        bloodEl.style.opacity = String(0.08 + 0.34 * down);
+        flashEl.style.opacity = String(0.10 + 0.18 * down);
       } else {
         // 3) the screen
-        bloodEl.style.opacity = String(0.65 + Math.min(0.3, (t - 2.05) * 0.5));
+        bloodEl.style.opacity = String(0.42 + Math.min(0.3, (t - 2.05) * 0.5));
         flashEl.style.opacity = '0.35';
       }
       if (deathTimer > 2.7 && state === 'dying') {
