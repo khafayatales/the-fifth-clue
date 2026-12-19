@@ -5707,7 +5707,8 @@ window.Props = (function () {
 
     bodyGroup = new THREE.Group();
     scene.add(bodyGroup);
-    return { evidence: evidence, exitDoor: exitDoor, exitGlow: exitGlow, waypoints: waypoints, body: bodyGroup, fan: null };
+    // this case is the investigation, not the body: no victim laid out in the house
+    return { evidence: evidence, exitDoor: exitDoor, exitGlow: exitGlow, waypoints: waypoints, body: bodyGroup, fan: null, noBody: true };
   }
 
   function build(s) {
@@ -6572,6 +6573,7 @@ window.Chars = (function () {
   });
   Chars.loadModel('victim.glb', { height: 1.66, tint: 0.62 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
+    if (props.noBody) return;
     victim = vc;
     victim.group.position.set(World.tx(4) + 0.2, 0.22, World.tz(9) + 0.9);
     victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
