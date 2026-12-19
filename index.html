@@ -5596,7 +5596,9 @@ window.Chars = (function () {
       play: function (name, o) {
         o = o || {};
         const a = actions[name];
-        if (!a || api.current === name) return a;
+        if (!a) return a;
+        // "already playing" means running and unpaused: a frozen clip keeps its name
+        if (api.current === name && a.isRunning() && !a.paused) return a;
         const prev = api.current ? actions[api.current] : null;
         a.reset();
         a.setLoop(o.once ? THREE.LoopOnce : THREE.LoopRepeat, o.once ? 1 : Infinity);
@@ -5898,7 +5900,8 @@ window.Chars = (function () {
       play: function (name, o) {
         o = o || {};
         const a = actions[name];
-        if (!a || api.current === name) return a;
+        if (!a) return a;
+        if (api.current === name && a.isRunning() && !a.paused) return a;
         const prev = api.current ? actions[api.current] : null;
         a.reset();
         a.setLoop(o.once ? THREE.LoopOnce : THREE.LoopRepeat, o.once ? 1 : Infinity);
