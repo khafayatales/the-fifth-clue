@@ -5746,7 +5746,155 @@ window.Chars = (function () {
     head.add(hat);
   }
 
-  return { load: load, dressKiller: dressKiller, dressVictim: dressVictim };
+
+  // ---------- generic realistic-human loader (Mixamo / Ready Player Me rigs) ----------
+  const modelCache = {}, clipCache = {};
+
+  function renameTracks(clips, from, to) {
+    return clips.map(function (c) {
+      const nc = c.clone();
+      nc.tracks = c.tracks.map(function (t) {
+        let n = t.name;
+        if (from && n.indexOf(from) === 0) n = to + n.slice(from.length);
+        return new THREE.KeyframeTrack(n, t.times.slice(), Array.from(t.values));
+      });
+      // rebuild typed tracks properly
+      nc.tracks = c.tracks.map(function (t) {
+        let n = t.name;
+        if (from && n.indexOf(from) === 0) n = to + n.slice(from.length);
+        const T = t.constructor;
+        return new T(n, Array.from(t.times), Array.from(t.values));
+      });
+      return nc;
+    });
+  }
+
+  function loadClips(url, cb) {
+    if (clipCache[url]) return cb(null, clipCache[url]);
+    fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      loader.parse(buf, '', function (g) { clipCache[url] = g.animations || []; cb(null, clipCache[url]); },
+        function (e) { cb(e); });
+    }).catch(cb);
+  }
+
+  function loadModel(url, opts, cb) {
+    opts = opts || {};
+    const start = function (gltf) {
+      try {
+        const root = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(gltf.scene) : gltf.scene.clone(true);
+        let clips = gltf.animations || [];
+        if (opts.clipsFrom) {
+          loadClips(opts.clipsFrom, function (err, extra) {
+            if (!err && extra && extra.length) clips = renameTracks(extra, opts.stripPrefix || '', opts.addPrefix || '');
+            cb(null, buildModel(root, clips, opts));
+          });
+          return;
+        }
+        cb(null, buildModel(root, clips, opts));
+      } catch (e) { cb(e); }
+    };
+    if (modelCache[url]) return start(modelCache[url]);
+    fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      loader.parse(buf, '', function (gltf) { modelCache[url] = gltf; start(gltf); }, function (e) { cb(e); });
+    }).catch(cb);
+  }
+
+  function buildModel(root, clips, opts) {
+    const targetH = opts.height || 1.82;
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const h = Math.max(0.1, box.max.y - box.min.y);
+    root.scale.setScalar(targetH / h);
+    root.traverse(function (o) {
+      if (o.isMesh || o.isSkinnedMesh) {
+        o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+        if (opts.tint !== undefined) {
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          o.material = Array.isArray(o.material) ? mats : mats[0];
+          mats.forEach(function (mm) {
+            if (!mm) return;
+            mm = mm.clone();
+            if (mm.color) mm.color.multiplyScalar(opts.tint);
+            mm.roughness = Math.min(1, (mm.roughness === undefined ? 0.8 : mm.roughness) + 0.1);
+            mm.skinning = true;
+          });
+          if (Array.isArray(o.material)) o.material = mats;
+        } else if (opts.color !== undefined) {
+          o.material = new THREE.MeshStandardMaterial({ color: opts.color, roughness: 0.95, metalness: 0, skinning: true });
+        }
+      }
+    });
+    const mixer = new THREE.AnimationMixer(root);
+    const actions = {};
+    (clips || []).forEach(function (c) { actions[c.name] = mixer.clipAction(c); });
+    const api = {
+      group: root, mixer: mixer, actions: actions, current: null, height: targetH, clips: clips,
+      play: function (name, o) {
+        o = o || {};
+        const a = actions[name];
+        if (!a || api.current === name) return a;
+        const prev = api.current ? actions[api.current] : null;
+        a.reset();
+        a.setLoop(o.once ? THREE.LoopOnce : THREE.LoopRepeat, o.once ? 1 : Infinity);
+        a.clampWhenFinished = !!o.once;
+        a.timeScale = o.timeScale || 1;
+        a.enabled = true; a.setEffectiveWeight(1); a.play();
+        if (prev && !o.hard) prev.crossFadeTo(a, o.fade === undefined ? 0.18 : o.fade, false);
+        api.current = name;
+        return a;
+      },
+      freeze: function (name, at) {
+        const a = actions[name];
+        if (!a) return;
+        a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play();
+        a.paused = true; a.time = at === undefined ? a.getClip().duration : at;
+        mixer.update(0); api.current = name;
+      },
+      update: function (dt) { mixer.update(dt); }
+    };
+    return api;
+  }
+
+  // find a bone by any of several possible names
+  function bone(api, names) {
+    for (let i = 0; i < names.length; i++) {
+      const b = api.group.getObjectByName(names[i]);
+      if (b) return b;
+    }
+    return null;
+  }
+
+
+  // felt hat on a real human head (no fake skull, no drawn face)
+  function dressHat(api) {
+    const g = api.group;
+    g.updateMatrixWorld(true);
+    const head = bone(api, ['Head', 'mixamorig:Head', 'DEF-head']);
+    if (!head) return;
+    const ws = new THREE.Vector3();
+    head.getWorldScale(ws);
+    const inv = 1 / (ws.x || 1);
+    const hp = new THREE.Vector3();
+    head.getWorldPosition(hp);
+    const bbox = new THREE.Box3().setFromObject(g);
+    const off = (bbox.max.y - hp.y) * inv;
+
+    const felt = new THREE.MeshStandardMaterial({ color: 0x08090c, roughness: 1.0, metalness: 0 });
+    const hat = new THREE.Group();
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.118, 0.150, 18), felt);
+    crown.position.y = 0.075;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.198, 0.014, 22), felt);
+    brim.position.y = 0.004;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.119, 0.119, 0.028, 18), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.9 }));
+    band.position.y = 0.018;
+    hat.add(crown, brim, band);
+    hat.position.y = off - 0.045 * inv;
+    hat.scale.multiplyScalar(inv);
+    hat.traverse(function (o) { o.castShadow = true; });
+    head.add(hat);
+  }
+
+  return { load: load, loadModel: loadModel, loadClips: loadClips, bone: bone, dressHat: dressHat, dressKiller: dressKiller, dressVictim: dressVictim };
 })();
 
 </script>
@@ -5849,28 +5997,45 @@ window.Chars = (function () {
   // ---------- animated human characters (UAL mannequin, CC0) ----------
   let victim = null;
   let killBodyMoved = false;
-  Chars.load('ual.glb', { color: 0x05060a, height: 1.86 }, function (err, kc) {
+  Chars.loadModel('killer.glb', { height: 1.86, tint: 0.55, clipsFrom: 'clips.glb' }, function (err, kc) {
     if (err || !kc) { console.warn('killer character failed', err); return; }
     killer.mesh.children.slice().forEach(function (c) { c.visible = false; });
     killer.mesh.add(kc.group);
-    try { Chars.dressKiller(kc); } catch (e) { console.warn('killer dress', e); }
-    kc.play('Idle_Loop');
+    try { Chars.dressHat(kc); } catch (e) { console.warn('killer hat', e); }
+    kc.play('Idle');
     killer.char = kc;
+    killer.mesh.userData.armL = Chars.bone(kc, ['LeftArm', 'mixamorig:LeftArm']);
+    killer.mesh.userData.armR = Chars.bone(kc, ['RightArm', 'mixamorig:RightArm']);
   });
-  Chars.load('ual.glb', { color: 0x1d2230, height: 1.66 }, function (err, vc) {
+  Chars.loadModel('victim.glb', { height: 1.66, tint: 0.62 }, function (err, vc) {
     if (err || !vc) { console.warn('victim character failed', err); return; }
     victim = vc;
-    victim.group.position.set(World.tx(4) + 0.2, 0.02, World.tz(9) + 0.9);
-    victim.group.rotation.set(0, 0.35, 0);
+    victim.group.position.set(World.tx(4) + 0.2, 0.22, World.tz(9) + 0.9);
+    victim.group.rotation.set(-Math.PI / 2, 0.35, 0);
     scene.add(victim.group);
-    try { Chars.dressVictim(victim); } catch (e) { console.warn('victim head', e); }
-    victim.freeze('Death01');
+    poseVictim(victim);
     // a dim warm light so the body reads on the dark floor
     const bodyGlow = new THREE.PointLight(0xffd0a0, 0.16, 4.2, 2);
     bodyGlow.position.set(World.tx(4) + 0.2, 1.15, World.tz(9) + 0.9);
     scene.add(bodyGlow);
     if (props.body) props.body.visible = false;
   });
+
+
+  function poseVictim(vc) {
+    function B(n) { return Chars.bone(vc, [n, 'mixamorig:' + n]); }
+    const set = function (name, x, y, z) { const b = B(name); if (b) { if (x !== null) b.rotation.x = x; if (y !== null) b.rotation.y = y; if (z !== null) b.rotation.z = z; } };
+    set('LeftArm', 0.35, 0, 1.05);
+    set('RightArm', 0.15, 0, -0.55);
+    set('LeftForeArm', 0, 0, 0.55);
+    set('RightForeArm', 0, 0, -0.35);
+    set('LeftUpLeg', 0.10, 0, 0.16);
+    set('RightUpLeg', -0.05, 0, -0.10);
+    set('LeftLeg', -0.30, 0, 0);
+    set('RightLeg', -0.12, 0, 0);
+    set('Head', 0.28, 0.35, 0);
+    vc.group.updateMatrixWorld(true);
+  }
 
   // ---------- HUD ----------
   const dots = document.getElementById('dots');
@@ -6058,13 +6223,13 @@ window.Chars = (function () {
     if (killer.char) {
       const kc = killer.char;
       if (state === 'dying') {
-        kc.play('Punch_Cross', { once: true, hard: true });
+        kc.play('Run', { once: true, hard: true });
       } else if (killer.state === 'chase') {
-        kc.play('Sprint_Loop', { timeScale: 1.0 });
+        kc.play('Run', { timeScale: 1.15 });
       } else if (killer.state === 'patrol' || killer.state === 'investigate') {
-        kc.play('Walk_Loop', { timeScale: killer.state === 'patrol' ? 0.85 : 1.0 });
+        kc.play('Walk', { timeScale: killer.state === 'patrol' ? 0.85 : 1.0 });
       } else {
-        kc.play('Idle_Loop');
+        kc.play('Idle');
       }
       kc.update(dt);
     }
